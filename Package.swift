@@ -38,7 +38,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/text", branch: "main", traits: [.trait(name: "Casing", condition: .when(traits: ["Conversions", "Binary", "Byte"]))]),
 
-        .package(url: "https://github.com/rule-codes/bit-pattern", branch: "main"),
+        .package(url: "https://github.com/rule-codes/bit", branch: "main"),
 
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(
@@ -64,7 +64,7 @@ let package = Package(
         .target(
             name: "Formatter",
             dependencies: [
-                .product(name: "Bit Pattern", package: "bit-pattern"),
+                .product(name: "Bit Pattern", package: "bit"),
 
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Either", package: "either"),
@@ -99,7 +99,7 @@ let package = Package(
                 .target(name: "Formatter Test Support"),
                 .target(name: "Radix Formatter Test Support"),
                 .product(name: "Rational", package: "rational"),
-                .product(name: "Bit Pattern", package: "bit-pattern"),
+                .product(name: "Bit Pattern", package: "bit"),
                 .product(name: "Tagged", package: "tagged"),
             ],
             path: "Tests/Formatter Tests"

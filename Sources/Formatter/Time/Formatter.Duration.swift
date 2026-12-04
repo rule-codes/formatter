@@ -71,10 +71,13 @@
             let value: Double
             switch selected {
             case .auto, .seconds: value = seconds
+
             case .milliseconds:
                 value = Double(components.seconds) * 1e3 + Double(components.attoseconds) / 1e15
+
             case .microseconds:
                 value = Double(components.seconds) * 1e6 + Double(components.attoseconds) / 1e12
+
             case .nanoseconds:
                 value = Double(components.seconds) * 1e9 + Double(components.attoseconds) / 1e9
             }

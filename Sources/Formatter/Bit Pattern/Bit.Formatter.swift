@@ -77,19 +77,45 @@
     extension Bit.Formatter {
 
         @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Bit.Formatter(order: $0, group: $1.map { Cardinal(UInt($0)) }, separator: $2)")
+        @available(*, deprecated, message: "rewrite: .init(group: Cardinal(UInt($0)))")
         @inlinable
-        public init(order: Bit.Order = .msb, group: (some BinaryInteger)?, separator: String = " ") {
-            precondition(group.map { $0 > 0 } ?? true, "group size must be positive")
+        public init(group: (some BinaryInteger)?) {
+            self.init(order: .msb, group: group.map { Cardinal(UInt($0)) }, separator: " ")
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(order: $0, group: Cardinal(UInt($1)))")
+        @inlinable
+        public init(order: Bit.Order, group: (some BinaryInteger)?) {
+            self.init(order: order, group: group.map { Cardinal(UInt($0)) }, separator: " ")
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(group: Cardinal(UInt($0)), separator: $1)")
+        @inlinable
+        public init(group: (some BinaryInteger)?, separator: String) {
+            self.init(order: .msb, group: group.map { Cardinal(UInt($0)) }, separator: separator)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(order: $0, group: Cardinal(UInt($1)), separator: $2)")
+        @inlinable
+        public init(order: Bit.Order, group: (some BinaryInteger)?, separator: String) {
             self.init(order: order, group: group.map { Cardinal(UInt($0)) }, separator: separator)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: grouped(by: Cardinal(UInt($0)))")
+        @inlinable
+        public func grouped(by size: some BinaryInteger) -> Self {
+            grouped(by: Cardinal(UInt(size)), separator: " ")
         }
 
         @_disfavoredOverload
         @available(*, deprecated, message: "rewrite: grouped(by: Cardinal(UInt($0)), separator: $1)")
         @inlinable
-        public func grouped(by size: some BinaryInteger, separator: String = " ") -> Self {
-            precondition(size > 0, "group size must be positive")
-            return grouped(by: Cardinal(UInt(size)), separator: separator)
+        public func grouped(by size: some BinaryInteger, separator: String) -> Self {
+            grouped(by: Cardinal(UInt(size)), separator: separator)
         }
     }
 #endif

@@ -37,18 +37,48 @@
 
     extension Formatter.Number {
         @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Formatter.Number(fractionDigits: $0.map { Cardinal(UInt($0)) }, rounding: $1, scale: $2, padding: $3, grouping: $4)")
+        @available(*, deprecated, message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)))")
+        public init(fractionDigits: (some BinaryInteger)?) {
+            self.init(fractionDigits: fractionDigits.map { Cardinal(UInt($0)) })
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)), rounding: $1)")
+        public init(fractionDigits: (some BinaryInteger)?, rounding: FloatingPointRoundingRule) {
+            self.init(fractionDigits: fractionDigits.map { Cardinal(UInt($0)) }, rounding: rounding)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)), scale: $1)")
+        public init(fractionDigits: (some BinaryInteger)?, scale: Scale) {
+            self.init(fractionDigits: fractionDigits.map { Cardinal(UInt($0)) }, scale: scale)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)), padding: $1)")
+        public init(fractionDigits: (some BinaryInteger)?, padding: Cardinal) {
+            self.init(fractionDigits: fractionDigits.map { Cardinal(UInt($0)) }, padding: padding)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)), grouping: $1)")
+        public init(fractionDigits: (some BinaryInteger)?, grouping: Grouping?) {
+            self.init(fractionDigits: fractionDigits.map { Cardinal(UInt($0)) }, grouping: grouping)
+        }
+
+        @_disfavoredOverload
+        @available(
+            *,
+            deprecated,
+            message: "rewrite: .init(fractionDigits: Cardinal(UInt($0)), rounding: $1, scale: $2, padding: $3, grouping: $4)"
+        )
         public init(
             fractionDigits: (some BinaryInteger)?,
-            rounding: FloatingPointRoundingRule = .toNearestOrAwayFromZero,
-            scale: Scale = .number,
-            padding: Cardinal = 1,
-            grouping: Grouping? = nil
+            rounding: FloatingPointRoundingRule,
+            scale: Scale,
+            padding: Cardinal,
+            grouping: Grouping?
         ) {
-            precondition(
-                fractionDigits.map { (0...324).contains($0) } ?? true,
-                "fractionDigits must be between 0 and 324"
-            )
             self.init(
                 fractionDigits: fractionDigits.map { Cardinal(UInt($0)) },
                 rounding: rounding,

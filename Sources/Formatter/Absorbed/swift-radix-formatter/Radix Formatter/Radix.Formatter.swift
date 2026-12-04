@@ -165,16 +165,19 @@
             )
         }
 
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Radix.Formatter(sign: $0, width: $1.map { Cardinal(UInt($0)) })")
-        public init(signStrategy: Sign.Display = .automatic, minWidth: Int? = nil) {
-            self.init(
-                radix: .decimal,
-                prefix: "",
-                showPrefix: false,
-                sign: signStrategy,
-                minWidth: minWidth
-            )
+        @available(*, deprecated, message: "rewrite: .init(sign: $0)")
+        public init(signStrategy: Sign.Display) {
+            self.init(sign: signStrategy)
+        }
+
+        @available(*, deprecated, message: "rewrite: .init(width: Cardinal(UInt($0)))")
+        public init(minWidth: some BinaryInteger) {
+            self.init(width: Cardinal(UInt(minWidth)))
+        }
+
+        @available(*, deprecated, message: "rewrite: .init(sign: $0, width: Cardinal(UInt($1)))")
+        public init(signStrategy: Sign.Display, minWidth: some BinaryInteger) {
+            self.init(sign: signStrategy, width: Cardinal(UInt(minWidth)))
         }
     }
 #endif

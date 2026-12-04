@@ -27,10 +27,16 @@
     extension Byte.Size.Formatter {
 
         @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Byte.Size.Formatter(scale: $0, precision: Cardinal(UInt($1)), separator: $2)")
+        @available(*, deprecated, message: "rewrite: .init(scale: $0, precision: Cardinal(UInt($1)))")
         @inlinable
-        public init(scale: Byte.Size.Scale, precision: some BinaryInteger, separator: String = " ") {
-            precondition(precision >= 0, "precision must be non-negative")
+        public init(scale: Byte.Size.Scale, precision: some BinaryInteger) {
+            self.init(scale: scale, precision: Cardinal(UInt(precision)), separator: " ")
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: .init(scale: $0, precision: Cardinal(UInt($1)), separator: $2)")
+        @inlinable
+        public init(scale: Byte.Size.Scale, precision: some BinaryInteger, separator: String) {
             self.init(scale: scale, precision: Cardinal(UInt(precision)), separator: separator)
         }
     }

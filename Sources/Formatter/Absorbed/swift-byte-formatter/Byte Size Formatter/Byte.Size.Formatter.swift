@@ -1,4 +1,6 @@
 #if Byte
+    public import Cardinal
+
     extension Byte.Size {
 
         public struct Formatter<Count>: Sendable, Formatter::Formatter.`Protocol`
@@ -14,12 +16,22 @@
             let separator: String
 
             @inlinable
-            public init(scale: Byte.Size.Scale, precision: Int = 1, separator: String = " ") {
-                precondition(precision >= 0, "precision must be non-negative")
+            public init(scale: Byte.Size.Scale, precision: Cardinal = 1, separator: String = " ") {
                 self.scale = scale
-                self.precision = precision
+                self.precision = Int(clamping: precision)
                 self.separator = separator
             }
+        }
+    }
+
+    extension Byte.Size.Formatter {
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Byte.Size.Formatter(scale: $0, precision: Cardinal(UInt($1)), separator: $2)")
+        @inlinable
+        public init(scale: Byte.Size.Scale, precision: some BinaryInteger, separator: String = " ") {
+            precondition(precision >= 0, "precision must be non-negative")
+            self.init(scale: scale, precision: Cardinal(UInt(precision)), separator: separator)
         }
     }
 

@@ -35,10 +35,10 @@
         func `floating point construction preserves unit conversions`() {
             let duration = Duration.seconds(1.25)
 
-            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .seconds).scaledValue(for: duration).value - 1.25) < 1e-12)
-            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .milliseconds).scaledValue(for: duration).value - 1_250) < 1e-9)
-            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .microseconds).scaledValue(for: duration).value - 1_250_000) < 1e-6)
-            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .nanoseconds).scaledValue(for: duration).value - 1_250_000_000) < 1e-3)
+            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .seconds).scaled(for: duration).value - 1.25) < 1e-12)
+            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .milliseconds).scaled(for: duration).value - 1_250) < 1e-9)
+            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .microseconds).scaled(for: duration).value - 1_250_000) < 1e-6)
+            #expect(abs(Formatter.Duration(numeric: Formatter.Number(), unit: .nanoseconds).scaled(for: duration).value - 1_250_000_000) < 1e-3)
         }
     }
 
@@ -56,7 +56,7 @@
             let duration = Duration.seconds(1_000_000_000)
 
             #expect(duration.formatted(Formatter.Duration(numeric: Formatter.Number(), unit: .seconds)) == "1000000000 s")
-            #expect(Formatter.Duration(numeric: Formatter.Number(), unit: .seconds).scaledValue(for: duration).value == 1_000_000_000)
+            #expect(Formatter.Duration(numeric: Formatter.Number(), unit: .seconds).scaled(for: duration).value == 1_000_000_000)
         }
     }
 

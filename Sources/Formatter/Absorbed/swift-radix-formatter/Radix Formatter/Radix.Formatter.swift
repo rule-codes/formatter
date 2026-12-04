@@ -1,4 +1,5 @@
 #if Radix
+    public import Cardinal
     public import Radix
 
     extension Radix {
@@ -14,7 +15,7 @@
             @usableFromInline
             let showPrefix: Bool
 
-            public let signStrategy: Sign.Display
+            public let sign: Sign.Display
 
             public let minWidth: Int?
 
@@ -23,13 +24,13 @@
                 radix: Radix,
                 prefix: String,
                 showPrefix: Bool = false,
-                signStrategy: Sign.Display = .automatic,
+                sign: Sign.Display = .automatic,
                 minWidth: Int? = nil
             ) {
                 self.radix = radix
                 self.prefixString = prefix
                 self.showPrefix = showPrefix
-                self.signStrategy = signStrategy
+                self.sign = sign
                 self.minWidth = minWidth
             }
         }
@@ -49,7 +50,7 @@
                 radix: radix,
                 prefix: prefixString,
                 showPrefix: true,
-                signStrategy: signStrategy,
+                sign: sign,
                 minWidth: minWidth
             )
         }
@@ -60,18 +61,37 @@
                 radix: radix,
                 prefix: prefixString,
                 showPrefix: showPrefix,
-                signStrategy: strategy,
+                sign: strategy,
                 minWidth: minWidth
             )
         }
 
+        /// The formatter that writes at least `width` digits, made up with leading zeros.
+        @inlinable
+        public func padded(width: Cardinal) -> Self {
+            .init(
+                radix: radix,
+                prefix: prefixString,
+                showPrefix: showPrefix,
+                sign: sign,
+                minWidth: Int(clamping: width)
+            )
+        }
+    }
+
+    extension Radix.Formatter {
+
+        @available(*, deprecated, renamed: "sign")
+        public var signStrategy: Sign.Display { sign }
+
+        @available(*, deprecated, message: "rewrite: padded(width: Cardinal(UInt($0)))")
         @inlinable
         public func zeroPadded(width: Int) -> Self {
             .init(
                 radix: radix,
                 prefix: prefixString,
                 showPrefix: showPrefix,
-                signStrategy: signStrategy,
+                sign: sign,
                 minWidth: width
             )
         }
@@ -121,7 +141,7 @@
 
             if value < 0 {
                 result = "-" + result
-            } else if signStrategy.shouldAlwaysShowSign {
+            } else if sign.shouldAlwaysShowSign {
                 result = "+" + result
             }
 
@@ -135,12 +155,24 @@
 
     extension Radix.Formatter {
 
+        public init(sign: Sign.Display = .automatic, width: Cardinal? = nil) {
+            self.init(
+                radix: .decimal,
+                prefix: "",
+                showPrefix: false,
+                sign: sign,
+                minWidth: width.map { Int(clamping: $0) }
+            )
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Radix.Formatter(sign: $0, width: $1.map { Cardinal(UInt($0)) })")
         public init(signStrategy: Sign.Display = .automatic, minWidth: Int? = nil) {
             self.init(
                 radix: .decimal,
                 prefix: "",
                 showPrefix: false,
-                signStrategy: signStrategy,
+                sign: signStrategy,
                 minWidth: minWidth
             )
         }

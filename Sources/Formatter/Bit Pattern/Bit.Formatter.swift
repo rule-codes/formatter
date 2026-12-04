@@ -1,5 +1,6 @@
 #if BitPattern
     public import Bit_Pattern
+    public import Cardinal
 
     extension Bit {
 
@@ -16,10 +17,10 @@
             let separator: String
 
             @inlinable
-            public init(order: Bit.Order = .msb, group: Int? = nil, separator: String = " ") {
+            public init(order: Bit.Order = .msb, group: Cardinal? = nil, separator: String = " ") {
                 precondition(group.map { $0 > 0 } ?? true, "group size must be positive")
                 self.order = order
-                self.group = group
+                self.group = group.map { Int(clamping: $0) }
                 self.separator = separator
             }
         }
@@ -68,8 +69,27 @@
         public static func base2(order: Bit.Order) -> Self { Self(order: order) }
 
         @inlinable
-        public func grouped(by size: Int, separator: String = " ") -> Self {
+        public func grouped(by size: Cardinal, separator: String = " ") -> Self {
             Self(order: order, group: size, separator: separator)
+        }
+    }
+
+    extension Bit.Formatter {
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Bit.Formatter(order: $0, group: $1.map { Cardinal(UInt($0)) }, separator: $2)")
+        @inlinable
+        public init(order: Bit.Order = .msb, group: (some BinaryInteger)?, separator: String = " ") {
+            precondition(group.map { $0 > 0 } ?? true, "group size must be positive")
+            self.init(order: order, group: group.map { Cardinal(UInt($0)) }, separator: separator)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: grouped(by: Cardinal(UInt($0)), separator: $1)")
+        @inlinable
+        public func grouped(by size: some BinaryInteger, separator: String = " ") -> Self {
+            precondition(size > 0, "group size must be positive")
+            return grouped(by: Cardinal(UInt(size)), separator: separator)
         }
     }
 #endif

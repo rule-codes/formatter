@@ -12,15 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Bit Formatter Test Support", targets: ["Bit Formatter Test Support"]),
-
-        .library(name: "Formatter", targets: ["Formatter"]),
-
-        .library(name: "Formatter Foundation Integration", targets: ["Formatter Foundation Integration"]),
-        .library(name: "Formatter Test Support", targets: ["Formatter Test Support"]),
-        .library(name: "Binary Formatter Test Support", targets: ["Binary Formatter Test Support"]),
-        .library(name: "Byte Formatter Test Support", targets: ["Byte Formatter Test Support"]),
-        .library(name: "Radix Formatter Test Support", targets: ["Radix Formatter Test Support"]),
+        .library(name: "Formatter", targets: ["Formatter"])
     ],
     traits: [
         .trait(name: "Time", description: "Time integration", enabledTraits: ["Number"]),
@@ -57,10 +49,6 @@ let package = Package(
     ],
     targets: [
 
-        .testTarget(name: "Decision Text Casing Tests", dependencies: [.target(name: "Formatter"), .product(name: "Text", package: "text")], path: "Tests/Decision Text Casing Tests"),
-
-        .target(name: "Bit Formatter Test Support", dependencies: [.target(name: "Formatter")], path: "Tests/Decision Bit Formatter Support"),
-
         .target(
             name: "Formatter",
             dependencies: [
@@ -77,36 +65,17 @@ let package = Package(
             ],
             path: "Sources/Formatter"
         ),
-
-        .target(
-            name: "Formatter Foundation Integration",
-            dependencies: [
-                .target(name: "Formatter")
-            ],
-            path: "Sources/Formatter Foundation Integration"
-        ),
-        .target(
-            name: "Formatter Test Support",
-            dependencies: [
-                .target(name: "Formatter")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Formatter Tests",
             dependencies: [
                 .target(name: "Formatter"),
-                .target(name: "Formatter Test Support"),
-                .target(name: "Radix Formatter Test Support"),
+                .product(name: "Text", package: "text"),
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Bit Pattern", package: "bit"),
                 .product(name: "Tagged", package: "tagged"),
             ],
             path: "Tests/Formatter Tests"
         ),
-        .target(name: "Binary Formatter Test Support", dependencies: [.target(name: "Formatter")], path: "Tests/Absorbed/swift-binary-formatter/Support"),
-        .target(name: "Byte Formatter Test Support", dependencies: [.target(name: "Formatter")], path: "Tests/Absorbed/swift-byte-formatter/Support"),
-        .target(name: "Radix Formatter Test Support", dependencies: [.target(name: "Formatter")], path: "Tests/Absorbed/swift-radix-formatter/Support"),
     ],
     swiftLanguageModes: [.v6]
 )

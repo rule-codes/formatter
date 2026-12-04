@@ -1,3 +1,4 @@
+@_exported public import Cardinal
 @_exported public import Either
 @_exported public import Pair
 
@@ -25,8 +26,4 @@
     @_exported public import Byte
 
     @_exported public import Radix
-#endif
-
-#if Number
-    @_exported public import Cardinal
 #endif

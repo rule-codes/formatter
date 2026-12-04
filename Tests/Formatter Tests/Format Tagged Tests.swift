@@ -4,7 +4,7 @@
     import Testing
 
     @Suite
-    struct `Format Tagged Tests` {
+    struct `Tagged.formatted Tests` {
         private enum Measurement {}
 
         @Test

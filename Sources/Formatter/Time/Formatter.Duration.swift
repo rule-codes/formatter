@@ -2,14 +2,6 @@
     extension Formatter {
         public struct Duration<Numeric: Formatter.`Protocol`>
         where Numeric.Input == Double, Numeric.Output == String {
-            public enum Unit: Sendable, Equatable {
-                case auto, nanoseconds, microseconds, milliseconds, seconds
-            }
-
-            public enum Notation: Sendable, Equatable {
-                case spaced, compactName
-            }
-
             public let numeric: Numeric
             public let unit: Unit
             public let notation: Notation
@@ -26,29 +18,10 @@
         }
     }
 
-    extension Formatter.Duration.Unit {
-        public var symbol: String {
-            switch self {
-            case .auto: ""
-            case .nanoseconds: "ns"
-            case .microseconds: "µs"
-            case .milliseconds: "ms"
-            case .seconds: "s"
-            }
-        }
-    }
-
-    extension Formatter.Duration.Notation {
-        public var separator: String {
-            switch self {
-            case .spaced: " "
-            case .compactName: ""
-            }
-        }
-    }
-
     extension Formatter.Duration {
-        public func scaledValue(for duration: Swift::Duration) -> (value: Double, unit: Unit) {
+        /// The duration as a value in a unit: the formatter's unit, or for `.auto` the largest unit in which the
+        /// value is at least 1 (nanoseconds below that).
+        public func scaled(for duration: Swift::Duration) -> (value: Double, unit: Unit) {
             let components = duration.components
             let seconds = Double(components.seconds) + Double(components.attoseconds) / 1e18
             let selected: Unit
@@ -85,6 +58,13 @@
         }
     }
 
+    extension Formatter.Duration {
+        @available(*, deprecated, renamed: "scaled(for:)")
+        public func scaledValue(for duration: Swift::Duration) -> (value: Double, unit: Unit) {
+            scaled(for: duration)
+        }
+    }
+
     extension Formatter.Duration: Sendable where Numeric: Sendable {}
 
     extension Formatter.Duration: Formatter.`Protocol` {
@@ -93,7 +73,7 @@
         public typealias Failure = Numeric.Failure
 
         public func format(_ duration: Swift::Duration) throws(Numeric.Failure) -> String {
-            let selected = scaledValue(for: duration)
+            let selected = scaled(for: duration)
             return try numeric.format(selected.value) + notation.separator + selected.unit.symbol
         }
     }

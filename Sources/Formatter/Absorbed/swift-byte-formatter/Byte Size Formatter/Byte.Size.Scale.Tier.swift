@@ -8,7 +8,10 @@
             public let symbol: String
 
             @inlinable
-            public init(exponent: Int, symbol: String) {
+            public init(exponent: some BinaryInteger, symbol: String) {
+                guard let exponent = Int(exactly: exponent) else {
+                    preconditionFailure("byte-size tier exponent must fit in Int")
+                }
                 self.exponent = exponent
                 self.symbol = symbol
             }

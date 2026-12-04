@@ -1,5 +1,5 @@
 #if Radix
-    import Radix_Formatter_Test_Support
+    import Formatter
     import Testing
 
     extension Radix.Formatter {
@@ -104,10 +104,10 @@
 
         @Test
         func `decimal with zero padding`() {
-            #expect(5.formatted(Radix.Formatter.decimal.zeroPadded(width: 3)) == "005")
-            #expect(42.formatted(Radix.Formatter.decimal.zeroPadded(width: 4)) == "0042")
+            #expect(5.formatted(Radix.Formatter.decimal.padded(width: 3)) == "005")
+            #expect(42.formatted(Radix.Formatter.decimal.padded(width: 4)) == "0042")
 
-            #expect(123.formatted(Radix.Formatter.decimal.zeroPadded(width: 2)) == "123")
+            #expect(123.formatted(Radix.Formatter.decimal.padded(width: 2)) == "123")
         }
 
         @Test
@@ -118,8 +118,8 @@
         @Test
         func `default initializer is decimal`() {
             #expect(42.formatted(Radix.Formatter()) == "42")
-            #expect(5.formatted(Radix.Formatter(minWidth: 3)) == "005")
-            #expect(42.formatted(Radix.Formatter(signStrategy: .always)) == "+42")
+            #expect(5.formatted(Radix.Formatter(width: 3)) == "005")
+            #expect(42.formatted(Radix.Formatter(sign: .always)) == "+42")
         }
     }
 
@@ -134,9 +134,9 @@
 
         @Test
         func `zero padding combines with prefix and sign`() {
-            #expect(5.formatted(Radix.Formatter.hex.zeroPadded(width: 4).prefix) == "0x0005")
-            #expect(5.formatted(Radix.Formatter.decimal.zeroPadded(width: 3).sign(.always)) == "+005")
-            #expect((-5).formatted(Radix.Formatter.decimal.zeroPadded(width: 3)) == "-005")
+            #expect(5.formatted(Radix.Formatter.hex.padded(width: 4).prefix) == "0x0005")
+            #expect(5.formatted(Radix.Formatter.decimal.padded(width: 3).sign(.always)) == "+005")
+            #expect((-5).formatted(Radix.Formatter.decimal.padded(width: 3)) == "-005")
         }
 
         @Test
@@ -157,12 +157,12 @@
 
         @Test
         func `rfc consumer call sites are byte identical`() {
-            #expect(9.formatted(Radix.Formatter.decimal.zeroPadded(width: 2)) == "09")
-            #expect(2026.formatted(Radix.Formatter.decimal.zeroPadded(width: 4)) == "2026")
+            #expect(9.formatted(Radix.Formatter.decimal.padded(width: 2)) == "09")
+            #expect(2026.formatted(Radix.Formatter.decimal.padded(width: 4)) == "2026")
             #expect(
-                UInt16(0x1301).formatted(Radix.Formatter.hex.zeroPadded(width: 4).prefix) == "0x1301"
+                UInt16(0x1301).formatted(Radix.Formatter.hex.padded(width: 4).prefix) == "0x1301"
             )
-            #expect(UInt8(0xFF).formatted(Radix.Formatter.hex.zeroPadded(width: 2)) == "ff")
+            #expect(UInt8(0xFF).formatted(Radix.Formatter.hex.padded(width: 2)) == "ff")
         }
 
         @Test

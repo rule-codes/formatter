@@ -4,11 +4,6 @@
 
     extension Formatter {
         public struct Number: Sendable {
-            public enum Scale: Sendable {
-                case number
-                case percent
-            }
-
             public let fractionDigits: Int?
             public let rounding: FloatingPointRoundingRule
             public let scale: Scale
@@ -20,23 +15,47 @@
             public let grouping: Grouping?
 
             public init(
-                fractionDigits: Int? = nil,
+                fractionDigits: Cardinal? = nil,
                 rounding: FloatingPointRoundingRule = .toNearestOrAwayFromZero,
                 scale: Scale = .number,
                 padding: Cardinal = 1,
                 grouping: Grouping? = nil
             ) {
                 precondition(
-                    fractionDigits.map { (0...324).contains($0) } ?? true,
+                    fractionDigits.map { $0 <= 324 } ?? true,
                     "fractionDigits must be between 0 and 324"
                 )
                 precondition(padding > 0, "padding must be at least 1")
-                self.fractionDigits = fractionDigits
+                self.fractionDigits = fractionDigits.map { Int(clamping: $0) }
                 self.rounding = rounding
                 self.scale = scale
                 self.padding = padding
                 self.grouping = grouping
             }
+        }
+    }
+
+    extension Formatter.Number {
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Formatter.Number(fractionDigits: $0.map { Cardinal(UInt($0)) }, rounding: $1, scale: $2, padding: $3, grouping: $4)")
+        public init(
+            fractionDigits: (some BinaryInteger)?,
+            rounding: FloatingPointRoundingRule = .toNearestOrAwayFromZero,
+            scale: Scale = .number,
+            padding: Cardinal = 1,
+            grouping: Grouping? = nil
+        ) {
+            precondition(
+                fractionDigits.map { (0...324).contains($0) } ?? true,
+                "fractionDigits must be between 0 and 324"
+            )
+            self.init(
+                fractionDigits: fractionDigits.map { Cardinal(UInt($0)) },
+                rounding: rounding,
+                scale: scale,
+                padding: padding,
+                grouping: grouping
+            )
         }
     }
 

@@ -40,11 +40,11 @@
             glyphs.reserveCapacity(width)
             var n = Int(value.underlying)
             repeat {
-                glyphs.append(radix.digit(for: n % base) ?? "0")
+                glyphs.append(radix.digit(at: Ordinal(UInt(bitPattern: n % base))) ?? "0")
                 n /= base
             } while n > 0
             while glyphs.count < width {
-                glyphs.append(radix.digit(for: 0) ?? "0")
+                glyphs.append(radix.digit(at: Ordinal(UInt(bitPattern: 0))) ?? "0")
             }
 
             var scalars = String.UnicodeScalarView()

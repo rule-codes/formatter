@@ -118,11 +118,11 @@
 
             var scalars: [Unicode.Scalar] = []
             if magnitude == 0 {
-                scalars.append(radix.digit(for: 0) ?? "0")
+                scalars.append(radix.digit(at: Ordinal(UInt(bitPattern: 0))) ?? "0")
             } else {
                 while magnitude > 0 {
                     let remainder = Int(magnitude % base)
-                    scalars.append(radix.digit(for: remainder) ?? "0")
+                    scalars.append(radix.digit(at: Ordinal(UInt(bitPattern: remainder))) ?? "0")
                     magnitude /= base
                 }
                 scalars.reverse()

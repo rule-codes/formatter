@@ -36,7 +36,7 @@
 
             @Test
             func `Hex output is always two glyphs`() {
-                (UInt8.min...UInt8.max).forEach { raw in
+                for raw in UInt8.min...UInt8.max {
                     #expect(Byte(raw).formatted(.hexadecimal).count == 2)
                 }
             }

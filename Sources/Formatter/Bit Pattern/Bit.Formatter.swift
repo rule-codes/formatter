@@ -42,7 +42,7 @@
             var output = ""
             output.reserveCapacity(width + (group.map { width / $0 } ?? 0))
 
-            (0..<width).forEach { step in
+            for step in 0..<width {
                 if let group, step != 0, step.isMultiple(of: group) {
                     output += separator
                 }

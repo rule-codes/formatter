@@ -66,7 +66,6 @@
             )
         }
 
-        /// The formatter that writes at least `width` digits, made up with leading zeros.
         @inlinable
         public func padded(width: Cardinal) -> Self {
             .init(

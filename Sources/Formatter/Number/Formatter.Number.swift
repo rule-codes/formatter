@@ -8,10 +8,8 @@
             public let rounding: FloatingPointRoundingRule
             public let scale: Scale
 
-            /// The fewest integer digits written, made up with leading zeros: a padding of 4 writes 660 as 0660.
             public let padding: Cardinal
 
-            /// How the integer digits are grouped, or nil to write them in one run.
             public let grouping: Grouping?
 
             public init(
@@ -124,9 +122,6 @@
 
         var decimalShift: Int { scale == .percent ? 2 : 0 }
 
-        /// Writes a decimal magnitude given as `digits` with the decimal point after the first `point`
-        /// of them. `inexact` says that the value goes on beyond `digits` with something nonzero; such
-        /// a value is rounded at `fractionDigits`, or at 324 fraction digits when there are none.
         func assemble(digits: [UInt8], point: Int, negative: Bool, inexact: Bool) -> String {
             var digits = digits
             var point = point
@@ -204,10 +199,6 @@
     }
 
     extension Formatter.Number {
-        /// Formats an exact rational from its exact decimal expansion, with no floating point on the way.
-        ///
-        /// Disfavored so that an integer literal, which both `Double` and `Rational` can express, still
-        /// formats as a `Double`; both give the same string for it.
         @_disfavoredOverload
         public func format(_ value: Rational) -> String {
             var magnitude = value.numerator.absolute

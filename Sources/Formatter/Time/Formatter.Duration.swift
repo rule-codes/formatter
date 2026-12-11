@@ -19,8 +19,6 @@
     }
 
     extension Formatter.Duration {
-        /// The duration as a value in a unit: the formatter's unit, or for `.auto` the largest unit in which the
-        /// value is at least 1 (nanoseconds below that).
         public func scaled(for duration: Swift::Duration) -> (value: Double, unit: Unit) {
             let components = duration.components
             let seconds = Double(components.seconds) + Double(components.attoseconds) / 1e18

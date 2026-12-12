@@ -26,18 +26,18 @@
             self.init(separator: separator, primary: size, secondary: size)
         }
 
-        func apply(to digits: String) -> String {
-            var groups: [Substring] = []
-            var end = digits.endIndex
-            var size = Int(clamping: primary)
-            while digits.distance(from: digits.startIndex, to: end) > size {
-                let start = digits.index(end, offsetBy: -size)
-                groups.append(digits[start..<end])
-                end = start
-                size = Int(clamping: secondary)
-            }
-            groups.append(digits[digits.startIndex..<end])
-            return groups.reversed().joined(separator: separator)
+        func precedes(_ index: Int, of count: Int) -> Bool {
+            guard index > 0 else { return false }
+            let distance = count - index
+            let primary = Int(clamping: primary)
+            guard distance >= primary else { return false }
+            return (distance - primary) % Int(clamping: secondary) == 0
+        }
+
+        func separators(in count: Int) -> Int {
+            let primary = Int(clamping: primary)
+            guard count > primary else { return 0 }
+            return 1 + (count - primary - 1) / Int(clamping: secondary)
         }
     }
 #endif

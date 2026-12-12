@@ -97,23 +97,38 @@
             let negative = value.sign == .minus
             if value.isInfinite { return (negative ? "-" : "") + "inf" + suffix }
 
-            let parts = String(value.magnitude).split(separator: "e", omittingEmptySubsequences: false)
-            let exponent: Int
-            if parts.count == 2 {
-                guard let parsed = Int(parts[1]) else {
-                    preconditionFailure("Exponent of a formatted Double is an integer")
+            let text = String(value.magnitude)
+            var significant = 0
+            var integerCount = 0
+            var exponent = 0
+            var exponentNegative = false
+            var seenPoint = false
+            var inExponent = false
+            for byte in text.utf8 {
+                if inExponent {
+                    if byte == 45 {
+                        exponentNegative = true
+                    } else if byte != 43 {
+                        exponent = exponent * 10 + Int(byte - 48)
+                    }
+                } else if byte == 101 {
+                    inExponent = true
+                } else if byte == 46 {
+                    seenPoint = true
+                } else {
+                    significant += 1
+                    if !seenPoint { integerCount += 1 }
                 }
-                exponent = parsed
-            } else {
-                exponent = 0
             }
-            let mantissa = parts[0].split(separator: ".", omittingEmptySubsequences: false)
-            return assemble(
-                digits: parts[0].utf8.filter { $0 != 46 }.map { $0 - 48 },
-                point: mantissa[0].count + exponent + decimalShift,
-                negative: negative,
-                inexact: false
-            )
+            if exponentNegative { exponent = -exponent }
+            let point = integerCount + exponent + decimalShift
+            var digits: [UInt8] = []
+            digits.reserveCapacity(capacity(digits: significant, point: point, inexact: false))
+            for byte in text.utf8 {
+                if byte == 101 { break }
+                if byte != 46 { digits.append(byte - 48) }
+            }
+            return assemble(digits: &digits, point: point, negative: negative, inexact: false)
         }
     }
 
@@ -122,8 +137,13 @@
 
         var decimalShift: Int { scale == .percent ? 2 : 0 }
 
-        func assemble(digits: [UInt8], point: Int, negative: Bool, inexact: Bool) -> String {
-            var digits = digits
+        func capacity(digits count: Int, point: Int, inexact: Bool) -> Int {
+            let fraction = fractionDigits ?? (inexact ? 324 : 0)
+            let width = Int(clamping: padding)
+            return Swift.max(count, point, 1) + Swift.max(0, 1 - point) + fraction + width + 2
+        }
+
+        func assemble(digits: inout [UInt8], point: Int, negative: Bool, inexact: Bool) -> String {
             var point = point
             if point <= 0 {
                 digits.insert(contentsOf: repeatElement(UInt8(0), count: 1 - point), at: 0)
@@ -191,10 +211,27 @@
                 digits.insert(contentsOf: repeatElement(UInt8(0), count: width - point), at: 0)
                 point = width
             }
-            let integer = String(decoding: digits[..<point].map { $0 + 48 }, as: UTF8.self)
-            let whole = grouping.map { $0.apply(to: integer) } ?? integer
-            let fraction = String(decoding: digits[point...].map { $0 + 48 }, as: UTF8.self)
-            return (negative ? "-" : "") + whole + (fraction.isEmpty ? "" : "." + fraction) + suffix
+            var length = digits.count + (negative ? 1 : 0) + (digits.count > point ? 1 : 0) + suffix.utf8.count
+            if let grouping {
+                length += grouping.separators(in: point) * grouping.separator.utf8.count
+            }
+            var result = ""
+            result.reserveCapacity(length)
+            if negative { result.append("-") }
+            for index in 0..<point {
+                if let grouping, grouping.precedes(index, of: point) {
+                    result.append(grouping.separator)
+                }
+                result.unicodeScalars.append(Unicode.Scalar(digits[index] + 48))
+            }
+            if digits.count > point {
+                result.append(".")
+                for index in point..<digits.count {
+                    result.unicodeScalars.append(Unicode.Scalar(digits[index] + 48))
+                }
+            }
+            result.append(suffix)
+            return result
         }
     }
 
@@ -228,12 +265,17 @@
                 preconditionFailure("A power of ten is an integer")
             }
             let division = Self.divide(magnitude * scale, by: value.denominator)
-            var digits = division.quotient.description.utf8.map { $0 - 48 }
+            let quotient = division.quotient.description
+            var digits: [UInt8] = []
+            digits.reserveCapacity(
+                capacity(digits: Swift.max(quotient.utf8.count, places + 1), point: 0, inexact: !division.remainder.isZero)
+            )
+            for byte in quotient.utf8 { digits.append(byte - 48) }
             if digits.count <= places {
                 digits.insert(contentsOf: repeatElement(UInt8(0), count: places + 1 - digits.count), at: 0)
             }
             return assemble(
-                digits: digits,
+                digits: &digits,
                 point: digits.count - places,
                 negative: value.numerator.isNegative,
                 inexact: !division.remainder.isZero

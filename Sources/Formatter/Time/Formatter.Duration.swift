@@ -56,13 +56,6 @@
         }
     }
 
-    extension Formatter.Duration {
-        @available(*, deprecated, renamed: "scaled(for:)")
-        public func scaledValue(for duration: Swift::Duration) -> (value: Double, unit: Unit) {
-            scaled(for: duration)
-        }
-    }
-
     extension Formatter.Duration: Sendable where Numeric: Sendable {}
 
     extension Formatter.Duration: Formatter.`Protocol` {

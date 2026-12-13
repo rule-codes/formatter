@@ -130,13 +130,13 @@
 
             @Test
             func `Identity transformation`() {
-                let identity = Format<String, String, Never> { $0 }
+                let identity = Formatter.Closure<String, String, Never> { $0 }
                 #expect("hello".formatted(identity) == "hello")
             }
 
             @Test
             func `Closure is invoked with input string`() {
-                let reverse = Format<String, String, Never> { String($0.reversed()) }
+                let reverse = Formatter.Closure<String, String, Never> { String($0.reversed()) }
                 #expect("abc".formatted(reverse) == "cba")
             }
         }
@@ -174,7 +174,7 @@
 
             @Test
             func `format() method applies transform`() {
-                let upper = Format<String, String, Never> { $0 }
+                let upper = Formatter.Closure<String, String, Never> { $0 }
                 #expect(upper.format("hello".uppercased()) == "HELLO")
             }
 
@@ -185,7 +185,7 @@
                 where F.Input == String, F.Failure == Never {
                     string.formatted(style)
                 }
-                #expect(applyAny(Format<String, String, Never> { $0 }, to: "HELLO".lowercased()) == "hello")
+                #expect(applyAny(Formatter.Closure<String, String, Never> { $0 }, to: "HELLO".lowercased()) == "hello")
             }
         }
     }

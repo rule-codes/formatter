@@ -78,23 +78,6 @@
         }
     }
 
-    extension Radix.Formatter {
-
-        @available(*, deprecated, renamed: "sign")
-        public var signStrategy: Sign.Display { sign }
-
-        @available(*, deprecated, message: "rewrite: padded(width: Cardinal(UInt($0)))")
-        @inlinable
-        public func zeroPadded(width: Int) -> Self {
-            .init(
-                radix: radix,
-                prefix: prefixString,
-                showPrefix: showPrefix,
-                sign: sign,
-                minWidth: width
-            )
-        }
-    }
 #endif
 
 #if Radix
@@ -162,21 +145,6 @@
                 sign: sign,
                 minWidth: width.map { Int(clamping: $0) }
             )
-        }
-
-        @available(*, deprecated, message: "rewrite: .init(sign: $0)")
-        public init(signStrategy: Sign.Display) {
-            self.init(sign: signStrategy)
-        }
-
-        @available(*, deprecated, message: "rewrite: .init(width: Cardinal(UInt($0)))")
-        public init(minWidth: some BinaryInteger) {
-            self.init(width: Cardinal(UInt(minWidth)))
-        }
-
-        @available(*, deprecated, message: "rewrite: .init(sign: $0, width: Cardinal(UInt($1)))")
-        public init(signStrategy: Sign.Display, minWidth: some BinaryInteger) {
-            self.init(sign: signStrategy, width: Cardinal(UInt(minWidth)))
         }
     }
 #endif

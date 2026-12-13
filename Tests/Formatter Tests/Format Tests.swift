@@ -8,7 +8,7 @@ extension `Format Tests` {
     struct `Closure formatters apply their supplied transformation` {
         @Test
         func `closure-backed format transforms input`() {
-            let format = Format<Int, String, Never> { String($0) }
+            let format = Formatter.Closure<Int, String, Never> { String($0) }
             #expect(format.format(12) == "12")
         }
     }

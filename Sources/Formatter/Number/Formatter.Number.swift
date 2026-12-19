@@ -1,4 +1,5 @@
 #if Number
+    public import Byte
     public import Cardinal
     public import Rational
 
@@ -39,18 +40,36 @@
         public typealias Failure = Never
 
         public func format(_ value: Double) -> String {
-            if value.isNaN { return "nan" + suffix }
-            let negative = value.sign == .minus
-            if value.isInfinite { return (negative ? "-" : "") + "inf" + suffix }
+            var buffer: [Byte] = []
+            format(value, into: &buffer)
+            return String(decoding: buffer, as: UTF8.self)
+        }
 
-            let text = String(value.magnitude)
+        public func format<Buffer: RangeReplaceableCollection>(
+            _ value: Double,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            if value.isNaN {
+                Self.append("nan", into: &buffer)
+                appendSuffix(into: &buffer)
+                return
+            }
+            let negative = value.sign == .minus
+            if value.isInfinite {
+                if negative { buffer.append(Byte(bitPattern: 0x2D)) }
+                Self.append("inf", into: &buffer)
+                appendSuffix(into: &buffer)
+                return
+            }
+
             var significant = 0
             var integerCount = 0
             var exponent = 0
             var exponentNegative = false
             var seenPoint = false
             var inExponent = false
-            for byte in text.utf8 {
+            var digits = Inline()
+            for byte in value.magnitude.description.utf8 {
                 if inExponent {
                     if byte == 45 {
                         exponentNegative = true
@@ -64,49 +83,63 @@
                 } else {
                     significant += 1
                     if !seenPoint { integerCount += 1 }
+                    digits.append(byte - 48)
                 }
             }
             if exponentNegative { exponent = -exponent }
-            let point = integerCount + exponent + decimalShift
-            var digits: [UInt8] = []
-            digits.reserveCapacity(capacity(digits: significant, point: point, inexact: false))
-            for byte in text.utf8 {
-                if byte == 101 { break }
-                if byte != 46 { digits.append(byte - 48) }
-            }
-            return assemble(digits: &digits, point: point, negative: negative, inexact: false)
+            assemble(
+                digits: &digits,
+                point: integerCount + exponent + decimalShift,
+                negative: negative,
+                inexact: false,
+                into: &buffer
+            )
         }
     }
 
     extension Formatter.Number {
-        var suffix: String { scale == .percent ? "%" : "" }
+        static func append<Buffer: RangeReplaceableCollection>(
+            _ text: String,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            for byte in text.utf8 { buffer.append(Byte(bitPattern: byte)) }
+        }
+
+        func appendSuffix<Buffer: RangeReplaceableCollection>(into buffer: inout Buffer)
+        where Buffer.Element == Byte {
+            if scale == .percent { buffer.append(Byte(bitPattern: 0x25)) }
+        }
 
         var decimalShift: Int { scale == .percent ? 2 : 0 }
 
-        func capacity(digits count: Int, point: Int, inexact: Bool) -> Int {
-            let fraction = fractionDigits ?? (inexact ? 324 : 0)
-            let width = Int(clamping: padding)
-            return Swift.max(count, point, 1) + Swift.max(0, 1 - point) + fraction + width + 2
-        }
-
-        func assemble(digits: inout [UInt8], point: Int, negative: Bool, inexact: Bool) -> String {
+        func assemble<Store: Digits, Buffer: RangeReplaceableCollection>(
+            digits: inout Store,
+            point: Int,
+            negative: Bool,
+            inexact: Bool,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
             var point = point
             if point <= 0 {
-                digits.insert(contentsOf: repeatElement(UInt8(0), count: 1 - point), at: 0)
+                digits.insertZeros(1 - point)
                 point = 1
             }
             if point > digits.count {
-                digits.append(contentsOf: repeatElement(UInt8(0), count: point - digits.count))
+                digits.appendZeros(point - digits.count)
             }
 
             if let fractionDigits = fractionDigits ?? (inexact ? 324 : nil) {
                 let kept = point + fractionDigits
                 if inexact && digits.count <= kept {
-                    digits.append(contentsOf: repeatElement(UInt8(0), count: kept + 1 - digits.count))
+                    digits.appendZeros(kept + 1 - digits.count)
                 }
                 if digits.count > kept {
-                    let discarded = digits[kept...]
-                    let nonzero = inexact || discarded.contains { $0 != 0 }
+                    var nonzero = inexact
+                    var restNonzero = false
+                    for index in kept..<digits.count where digits[index] != 0 {
+                        nonzero = true
+                        if index > kept { restNonzero = true }
+                    }
                     let increment: Bool
                     switch rounding {
                     case .towardZero: increment = false
@@ -120,13 +153,13 @@
                             digits[kept] > 5
                             || (digits[kept] == 5
                                 && (inexact
-                                    || discarded.dropFirst().contains { $0 != 0 }
+                                    || restNonzero
                                     || digits[kept - 1] % 2 == 1))
 
                     @unknown default:
                         preconditionFailure("Unsupported rounding rule")
                     }
-                    digits.removeSubrange(kept...)
+                    digits.truncate(to: kept)
                     if increment {
                         var cursor = digits.count
                         while cursor > 0 && digits[cursor - 1] == 9 {
@@ -134,50 +167,44 @@
                             digits[cursor] = 0
                         }
                         if cursor == 0 {
-                            digits.insert(1, at: 0)
+                            digits.insertOne()
                             point += 1
                         } else {
                             digits[cursor - 1] += 1
                         }
                     }
                 } else if digits.count < kept {
-                    digits.append(contentsOf: repeatElement(UInt8(0), count: kept - digits.count))
+                    digits.appendZeros(kept - digits.count)
                 }
             }
             if self.fractionDigits == nil {
-                while digits.count > point && digits.last == 0 { digits.removeLast() }
+                while digits.count > point && digits.lastDigit == 0 { digits.discardLast() }
             }
 
-            while point > 1 && digits.first == 0 {
-                digits.removeFirst()
+            var start = 0
+            while point > 1 && start < digits.count && digits[start] == 0 {
+                start += 1
                 point -= 1
             }
             let width = Int(clamping: padding)
-            if point < width {
-                digits.insert(contentsOf: repeatElement(UInt8(0), count: width - point), at: 0)
-                point = width
-            }
-            var length = digits.count + (negative ? 1 : 0) + (digits.count > point ? 1 : 0) + suffix.utf8.count
-            if let grouping {
-                length += grouping.separators(in: point) * grouping.separator.utf8.count
-            }
-            var result = ""
-            result.reserveCapacity(length)
-            if negative { result.append("-") }
+            let pad = Swift.max(0, width - point)
+            point += pad
+
+            if negative { buffer.append(Byte(bitPattern: 0x2D)) }
             for index in 0..<point {
                 if let grouping, grouping.precedes(index, of: point) {
-                    result.append(grouping.separator)
+                    for byte in grouping.separator.utf8 { buffer.append(Byte(bitPattern: byte)) }
                 }
-                result.unicodeScalars.append(Unicode.Scalar(digits[index] + 48))
+                let digit = index < pad ? 0 : digits[start + index - pad]
+                buffer.append(Byte(bitPattern: digit + 48))
             }
-            if digits.count > point {
-                result.append(".")
-                for index in point..<digits.count {
-                    result.unicodeScalars.append(Unicode.Scalar(digits[index] + 48))
+            if digits.count - start + pad > point {
+                buffer.append(Byte(bitPattern: 0x2E))
+                for index in point..<(digits.count - start + pad) {
+                    buffer.append(Byte(bitPattern: digits[start + index - pad] + 48))
                 }
             }
-            result.append(suffix)
-            return result
+            appendSuffix(into: &buffer)
         }
     }
 
@@ -213,19 +240,21 @@
             let division = Self.divide(magnitude * scale, by: value.denominator)
             let quotient = division.quotient.description
             var digits: [UInt8] = []
-            digits.reserveCapacity(
-                capacity(digits: Swift.max(quotient.utf8.count, places + 1), point: 0, inexact: !division.remainder.isZero)
-            )
+            digits.reserveCapacity(Swift.max(quotient.utf8.count, places + 1) + 8)
             for byte in quotient.utf8 { digits.append(byte - 48) }
             if digits.count <= places {
                 digits.insert(contentsOf: repeatElement(UInt8(0), count: places + 1 - digits.count), at: 0)
             }
-            return assemble(
+            var buffer: [Byte] = []
+            buffer.reserveCapacity(digits.count + 8)
+            assemble(
                 digits: &digits,
                 point: digits.count - places,
                 negative: value.numerator.isNegative,
-                inexact: !division.remainder.isZero
+                inexact: !division.remainder.isZero,
+                into: &buffer
             )
+            return String(decoding: buffer, as: UTF8.self)
         }
 
         private static func divide(_ dividend: Integer, by divisor: Integer) -> (quotient: Integer, remainder: Integer) {

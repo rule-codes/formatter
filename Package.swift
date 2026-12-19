@@ -73,6 +73,7 @@ let package = Package(
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Bit Pattern", package: "bit"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Formatter Tests"
         ),

@@ -1,4 +1,5 @@
 #if Number
+    import Byte
     import Formatter
     import Rational
     import Testing
@@ -205,6 +206,30 @@
                 let exact = try Rational(exactly: value)
                 for number in Self.formatters {
                     #expect(number.format(exact) == number.format(value))
+                }
+            }
+        }
+    }
+    extension `Formatter.Number Tests` {
+        @Suite
+        struct Buffer {
+            @Test(
+                arguments: [
+                    0, -0.0, 1, -1, 0.5, 0.1 + 0.2, 150, 1_000, 12.25, -0.75, 1e-7, 1e16, 123_456_789.125,
+                    .pi, .leastNonzeroMagnitude, .greatestFiniteMagnitude, .infinity, -.infinity, .nan,
+                ] as [Double]
+            )
+            func `the text appended to a buffer is the text of format`(value: Double) {
+                let numbers: [Formatter.Number] = [
+                    .init(),
+                    .init(fractionDigits: 2),
+                    .init(fractionDigits: 0, rounding: .toNearestOrEven),
+                    .init(scale: .percent, padding: 3, grouping: .init(separator: ",", size: 3)),
+                ]
+                for number in numbers {
+                    var buffer: [Byte] = [Byte(bitPattern: 0x3E)]
+                    number.format(value, into: &buffer)
+                    #expect(String(decoding: buffer, as: UTF8.self) == ">" + number.format(value))
                 }
             }
         }

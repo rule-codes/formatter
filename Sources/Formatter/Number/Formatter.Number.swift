@@ -40,9 +40,18 @@
         public typealias Failure = Never
 
         public func format(_ value: Double) -> String {
-            var buffer: [Byte] = []
-            format(value, into: &buffer)
-            return String(decoding: buffer, as: UTF8.self)
+            let separators = grouping.map { 120 * $0.separator.utf8.count } ?? 0
+            let bound = 350 + Int(clamping: padding) + separators
+            guard bound <= 2048 else {
+                var buffer: [Byte] = []
+                format(value, into: &buffer)
+                return String(decoding: buffer, as: UTF8.self)
+            }
+            return String(unsafeUninitializedCapacity: bound) { memory in
+                var sink = unsafe Sink(base: memory.baseAddress.unsafelyUnwrapped, capacity: memory.count)
+                unsafe format(value, into: &sink)
+                return unsafe sink.count
+            }
         }
 
         public func format<Buffer: RangeReplaceableCollection>(

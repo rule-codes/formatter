@@ -71,34 +71,12 @@
                 return
             }
 
-            var significant = 0
-            var integerCount = 0
-            var exponent = 0
-            var exponentNegative = false
-            var seenPoint = false
-            var inExponent = false
-            var digits = Inline()
-            for byte in value.magnitude.description.utf8 {
-                if inExponent {
-                    if byte == 45 {
-                        exponentNegative = true
-                    } else if byte != 43 {
-                        exponent = exponent * 10 + Int(byte - 48)
-                    }
-                } else if byte == 101 {
-                    inExponent = true
-                } else if byte == 46 {
-                    seenPoint = true
-                } else {
-                    significant += 1
-                    if !seenPoint { integerCount += 1 }
-                    digits.append(byte - 48)
-                }
-            }
-            if exponentNegative { exponent = -exponent }
+            var scan = Scan()
+            value.magnitude.write(to: &scan)
+            let point = scan.point + decimalShift
             assemble(
-                digits: &digits,
-                point: integerCount + exponent + decimalShift,
+                digits: &scan.digits,
+                point: point,
                 negative: negative,
                 inexact: false,
                 into: &buffer

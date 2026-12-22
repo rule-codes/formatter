@@ -13,6 +13,13 @@
         }
 
         @Test
+        func `Formatter.Number.format(_:) of pi makes one allocation`() {
+            Self.record("Formatter.Number.format(_: Double)", expected: 1) {
+                Benchmark.consume(Formatter.Number().format(Double.pi))
+            }
+        }
+
+        @Test
         func `Formatter.Number.format(_:into:) of 150 makes no allocation`() {
             var buffer: [Byte] = []
             buffer.reserveCapacity(64)

@@ -76,4 +76,6 @@
             return (negative ? "-" : "") + mantissa + separator + unit
         }
     }
+
+    extension Byte.Size.Formatter: Swift.Hashable where Count: Swift.Hashable {}
 #endif

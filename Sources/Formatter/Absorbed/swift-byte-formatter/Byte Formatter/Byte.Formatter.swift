@@ -63,4 +63,6 @@
 
         public static let hexadecimal = Self(radix: .hexadecimal)
     }
+
+    extension Byte.Formatter: Swift.Hashable {}
 #endif

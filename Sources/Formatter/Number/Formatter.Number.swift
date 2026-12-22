@@ -255,4 +255,6 @@
             }
         }
     }
+
+    extension Formatter.Number: Swift.Hashable {}
 #endif

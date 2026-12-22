@@ -47,10 +47,10 @@
                 format(value, into: &buffer)
                 return String(decoding: buffer, as: UTF8.self)
             }
-            return String(unsafeUninitializedCapacity: bound) { memory in
+            return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: bound) { memory in
                 var sink = unsafe Sink(base: memory.baseAddress.unsafelyUnwrapped, capacity: memory.count)
                 unsafe format(value, into: &sink)
-                return unsafe sink.count
+                return unsafe String(decoding: UnsafeBufferPointer(rebasing: memory[..<sink.count]), as: UTF8.self)
             }
         }
 

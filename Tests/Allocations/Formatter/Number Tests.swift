@@ -6,6 +6,13 @@
 
     extension Allocations {
         @Test
+        func `Formatter.Number.format(_:) of 1.5 makes no allocation`() {
+            Self.record("Formatter.Number.format(_: Double)", expected: 0) {
+                Benchmark.consume(Formatter.Number().format(1.5))
+            }
+        }
+
+        @Test
         func `Formatter.Number.format(_:into:) of 150 makes no allocation`() {
             var buffer: [Byte] = []
             buffer.reserveCapacity(64)

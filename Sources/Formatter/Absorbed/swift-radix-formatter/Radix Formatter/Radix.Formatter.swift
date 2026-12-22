@@ -96,38 +96,42 @@
         @usableFromInline
         func render<T: Swift::BinaryInteger>(_ value: T) -> String {
             let base = T.Magnitude(radix.base)
-            var magnitude = value.magnitude
+            let magnitude = value.magnitude
+            let width = minWidth ?? 0
+            let capacity =
+                max(magnitude.bitWidth, width) * radix.widestDigit + (showPrefix ? prefixString.utf8.count : 0) + 1
 
-            var scalars: [Unicode.Scalar] = []
-            if magnitude == 0 {
-                scalars.append(radix.digit(at: Ordinal(UInt(bitPattern: 0))) ?? "0")
-            } else {
-                while magnitude > 0 {
-                    let remainder = Int(magnitude % base)
-                    scalars.append(radix.digit(at: Ordinal(UInt(bitPattern: remainder))) ?? "0")
-                    magnitude /= base
+            return String(unsafeUninitializedCapacity: capacity) { buffer in
+                var count = 0
+                func write(_ unit: UInt8) {
+                    unsafe buffer[count] = unit
+                    count += 1
                 }
-                scalars.reverse()
+
+                var rest = magnitude
+                var digits = 0
+                repeat {
+                    let remainder = Int(rest % base)
+                    let glyph = radix.digit(at: Ordinal(UInt(bitPattern: remainder))) ?? "0"
+                    for unit in glyph.utf8.reversed() { write(unit) }
+                    digits += 1
+                    rest /= base
+                } while rest > 0
+
+                for _ in 0..<max(0, width - digits) { write(UInt8(ascii: "0")) }
+                if showPrefix {
+                    for unit in prefixString.utf8.reversed() { write(unit) }
+                }
+                if value < 0 {
+                    write(UInt8(ascii: "-"))
+                } else if sign.shouldAlwaysShowSign {
+                    write(UInt8(ascii: "+"))
+                }
+
+                var written = unsafe UnsafeMutableBufferPointer(rebasing: buffer[..<count])
+                unsafe written.reverse()
+                return count
             }
-
-            var result = String(String.UnicodeScalarView(scalars))
-
-            if let minWidth {
-                let padding = max(0, minWidth - result.count)
-                result = String(repeating: "0", count: padding) + result
-            }
-
-            if showPrefix {
-                result = prefixString + result
-            }
-
-            if value < 0 {
-                result = "-" + result
-            } else if sign.shouldAlwaysShowSign {
-                result = "+" + result
-            }
-
-            return result
         }
     }
 #endif

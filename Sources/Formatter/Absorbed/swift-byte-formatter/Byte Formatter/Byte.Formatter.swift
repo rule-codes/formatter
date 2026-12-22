@@ -27,29 +27,33 @@
 
         @inlinable
         public func format(_ value: Byte) -> String {
-            let base = radix.base
+            let width = self.width
+            return String(unsafeUninitializedCapacity: width * radix.widestDigit) { buffer in
+                var n = Int(value.underlying)
+                var count = 0
+                for _ in 0..<width {
+                    let glyph = radix.digit(at: Ordinal(UInt(bitPattern: n % radix.base))) ?? "0"
+                    for unit in glyph.utf8.reversed() {
+                        unsafe buffer[count] = unit
+                        count += 1
+                    }
+                    n /= radix.base
+                }
+                var written = unsafe UnsafeMutableBufferPointer(rebasing: buffer[..<count])
+                unsafe written.reverse()
+                return count
+            }
+        }
 
+        @usableFromInline
+        var width: Int {
             var width = 1
             var ceiling = Int(UInt8.max)
-            while ceiling >= base {
-                ceiling /= base
+            while ceiling >= radix.base {
+                ceiling /= radix.base
                 width += 1
             }
-
-            var glyphs: [Unicode.Scalar] = []
-            glyphs.reserveCapacity(width)
-            var n = Int(value.underlying)
-            repeat {
-                glyphs.append(radix.digit(at: Ordinal(UInt(bitPattern: n % base))) ?? "0")
-                n /= base
-            } while n > 0
-            while glyphs.count < width {
-                glyphs.append(radix.digit(at: Ordinal(UInt(bitPattern: 0))) ?? "0")
-            }
-
-            var scalars = String.UnicodeScalarView()
-            scalars.append(contentsOf: glyphs.reversed())
-            return String(scalars)
+            return width
         }
     }
 

@@ -32,7 +32,10 @@
         @inlinable
         public func format(_ value: Bytes) -> String {
             var output = ""
-            output.reserveCapacity(value.count * 2)
+            let count = value.count
+            output.reserveCapacity(
+                count * byte.width * byte.radix.widestDigit + max(0, count - 1) * separator.utf8.count
+            )
             var first = true
             for element in value {
                 if !first {

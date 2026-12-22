@@ -33,11 +33,5 @@
             guard distance >= primary else { return false }
             return (distance - primary) % Int(clamping: secondary) == 0
         }
-
-        func separators(in count: Int) -> Int {
-            let primary = Int(clamping: primary)
-            guard count > primary else { return 0 }
-            return 1 + (count - primary - 1) / Int(clamping: secondary)
-        }
     }
 #endif

@@ -32,7 +32,9 @@
                 var n = Int(value.underlying)
                 var count = 0
                 for _ in 0..<width {
-                    let glyph = radix.digit(at: Ordinal(UInt(bitPattern: n % radix.base))) ?? "0"
+                    guard let glyph = radix.digit(at: Ordinal(UInt(bitPattern: n % radix.base))) else {
+                        preconditionFailure("A remainder below the base has a digit")
+                    }
                     for unit in glyph.utf8.reversed() {
                         unsafe buffer[count] = unit
                         count += 1

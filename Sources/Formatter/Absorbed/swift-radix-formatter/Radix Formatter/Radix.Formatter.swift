@@ -112,7 +112,9 @@
                 var digits = 0
                 repeat {
                     let remainder = Int(rest % base)
-                    let glyph = radix.digit(at: Ordinal(UInt(bitPattern: remainder))) ?? "0"
+                    guard let glyph = radix.digit(at: Ordinal(UInt(bitPattern: remainder))) else {
+                        preconditionFailure("A remainder below the base has a digit")
+                    }
                     for unit in glyph.utf8.reversed() { write(unit) }
                     digits += 1
                     rest /= base

@@ -200,7 +200,10 @@
         public func format(_ value: Rational) -> String {
             var magnitude = value.numerator.absolute
             if decimalShift > 0 {
-                magnitude *= Integer("1" + String(repeating: "0", count: decimalShift)) ?? .one
+                guard let shift = Integer("1" + String(repeating: "0", count: decimalShift)) else {
+                    preconditionFailure("A power of ten is an integer")
+                }
+                magnitude *= shift
             }
             let places: Int
             if let fractionDigits {

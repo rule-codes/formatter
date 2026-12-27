@@ -52,12 +52,16 @@ let package = Package(
         .target(
             name: "Formatter",
             dependencies: [
-                .product(name: "Bit Pattern", package: "bit"),
+                .product(
+                    name: "Bit Pattern",
+                    package: "bit",
+                    condition: .when(traits: ["BitPattern"])
+                ),
 
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "Either", package: "either"),
                 .product(name: "Pair", package: "pair"),
-                .product(name: "Binary", package: "binary"),
+                .product(name: "Binary", package: "binary", condition: .when(traits: ["Binary"])),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Radix", package: "radix"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -71,8 +75,12 @@ let package = Package(
                 .target(name: "Formatter"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Rational", package: "rational"),
-                .product(name: "Bit Pattern", package: "bit"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(
+                    name: "Bit Pattern",
+                    package: "bit",
+                    condition: .when(traits: ["BitPattern"])
+                ),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Formatter Tests"

@@ -60,8 +60,13 @@
             }
 
             @Test
-            func `BinaryInteger converts to the formatter input`() {
-                #expect(UInt8(42).formatted(DescribeInteger()) == "42")
+            func `BinaryInteger converts to the formatter input`() throws {
+                #expect(try UInt8(42).formatted(DescribeInteger()) == "42")
+            }
+
+            @Test
+            func `An integer the formatter cannot take is refused`() {
+                #expect(throws: Formatter.Error.unrepresentable) { try UInt64.max.formatted(DescribeInteger()) }
             }
 
             @Test

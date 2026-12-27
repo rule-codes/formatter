@@ -17,10 +17,21 @@
             let separator: String
 
             @inlinable
-            public init(order: Bit.Order = .msb, group: Cardinal? = nil, separator: String = " ") {
-                precondition(group.map { $0 > 0 } ?? true, "group size must be positive")
+            public init(order: Bit.Order = .msb) {
                 self.order = order
-                self.group = group.map { Int(clamping: $0) }
+                self.group = nil
+                self.separator = ""
+            }
+
+            @inlinable
+            public init(
+                order: Bit.Order = .msb,
+                group: Cardinal,
+                separator: String = " "
+            ) throws(Formatter::Formatter.Error) {
+                guard group > 0 else { throw .emptyGroup }
+                self.order = order
+                self.group = Int(clamping: group)
                 self.separator = separator
             }
         }
@@ -40,7 +51,7 @@
             let bits = value.underlying
 
             var output = ""
-            output.reserveCapacity(width + (group.map { width / $0 } ?? 0))
+            output.reserveCapacity(width &+ (group.map { width / max(1, $0) } ?? 0))
 
             for step in 0..<width {
                 if let group, step != 0, step.isMultiple(of: group) {
@@ -69,8 +80,8 @@
         public static func base2(order: Bit.Order) -> Self { Self(order: order) }
 
         @inlinable
-        public func grouped(by size: Cardinal, separator: String = " ") -> Self {
-            Self(order: order, group: size, separator: separator)
+        public func grouped(by size: Cardinal, separator: String = " ") throws(Formatter::Formatter.Error) -> Self {
+            try Self(order: order, group: size, separator: separator)
         }
     }
 

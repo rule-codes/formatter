@@ -87,39 +87,44 @@
 
             @Suite struct Unit {
                 @Test
-                func `Nibble grouping inserts a space every four glyphs`() {
+                func `Nibble grouping inserts a space every four glyphs`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1011_0010)
-                    #expect(mask.formatted(.base2.grouped(by: 4)) == "1011 0010")
+                    #expect(try mask.formatted(.base2.grouped(by: 4)) == "1011 0010")
                 }
 
                 @Test
-                func `Custom separator is honored`() {
+                func `Custom separator is honored`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1011_0010)
-                    #expect(mask.formatted(.base2.grouped(by: 4, separator: "_")) == "1011_0010")
+                    #expect(try mask.formatted(.base2.grouped(by: 4, separator: "_")) == "1011_0010")
                 }
 
                 @Test
-                func `Grouping counts from the start of the emitted stream under LSB`() {
+                func `Grouping counts from the start of the emitted stream under LSB`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1011_0010)
-                    #expect(mask.formatted(.base2(order: .lsb).grouped(by: 4)) == "0100 1101")
+                    #expect(try mask.formatted(.base2(order: .lsb).grouped(by: 4)) == "0100 1101")
                 }
 
                 @Test
-                func `Group size equal to width yields no separator`() {
+                func `Group size equal to width yields no separator`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1011_0010)
-                    #expect(mask.formatted(.base2.grouped(by: 8)) == "10110010")
+                    #expect(try mask.formatted(.base2.grouped(by: 8)) == "10110010")
                 }
 
                 @Test
-                func `Group size larger than width yields no separator`() {
+                func `Group size larger than width yields no separator`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1011_0010)
-                    #expect(mask.formatted(.base2.grouped(by: 16)) == "10110010")
+                    #expect(try mask.formatted(.base2.grouped(by: 16)) == "10110010")
                 }
 
                 @Test
-                func `Single-glyph groups separate every bit`() {
+                func `Single-glyph groups separate every bit`() throws {
                     let mask = Bit.Pattern<UInt8>.Mask(0b1010_0000)
-                    #expect(mask.formatted(.base2.grouped(by: 1)) == "1 0 1 0 0 0 0 0")
+                    #expect(try mask.formatted(.base2.grouped(by: 1)) == "1 0 1 0 0 0 0 0")
+                }
+
+                @Test
+                func `A group holds at least one glyph`() {
+                    #expect(throws: Formatter.Error.emptyGroup) { try Bit.Formatter<UInt8>.base2.grouped(by: 0) }
                 }
             }
 

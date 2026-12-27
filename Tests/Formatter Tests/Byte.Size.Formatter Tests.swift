@@ -4,7 +4,7 @@
     @testable import Formatter
 
     private let decimal = Byte.Size.Scale(
-        base: 1000,
+        base: .decimal,
         unitSymbol: "B",
         tiers: [
             .init(exponent: 1, symbol: "k"),
@@ -14,7 +14,7 @@
     )
 
     private let iec = Byte.Size.Scale(
-        base: 1024,
+        base: .binary,
         unitSymbol: "B",
         tiers: [
             .init(exponent: 1, symbol: "Ki"),
@@ -154,7 +154,7 @@
             func `Values above the top tier stay on the top tier`() {
 
                 let kOnly = Byte.Size.Scale(
-                    base: 1000,
+                    base: .decimal,
                     unitSymbol: "B",
                     tiers: [.init(exponent: 1, symbol: "k")]
                 )
@@ -180,6 +180,54 @@
             @Test
             func `Works via the generic formatted overload`() {
                 #expect(1536.formatted(Byte.Size.Formatter<Int>(scale: iec)) == "1.5 KiB")
+            }
+        }
+    }
+
+    extension `Byte.Size.Formatter Tests` {
+        @Suite
+        struct `Byte.Size.Formatter - Extremes` {
+
+            @Test
+            func `A count type too small for the base stays in the base unit`() {
+                #expect(Int8.min.formatted(Byte.Size.Formatter(scale: decimal)) == "-128.0 B")
+                #expect(UInt8.max.formatted(Byte.Size.Formatter(scale: iec)) == "255.0 B")
+            }
+
+            @Test
+            func `The largest counts keep every fraction digit exact`() {
+                #expect(UInt32.max.formatted(Byte.Size.Formatter(scale: decimal, precision: 9)) == "4.294967295 GB")
+                #expect(UInt16.max.formatted(Byte.Size.Formatter(scale: decimal, precision: 4)) == "65.5350 kB")
+                #expect(Int64.min.formatted(Byte.Size.Formatter(scale: decimal, precision: 9)) == "-9223372036.854775808 GB")
+            }
+
+            @Test(arguments: [0, 1, 999, 1_000, 1_001, 123_456_789, 4_294_967_294, 4_294_967_295] as [UInt32])
+            func `The digits are those of a division in a wider type`(count: UInt32) {
+                var rest = count % 1_000_000_000
+                var wide = UInt64(rest)
+                for _ in 0..<12 {
+                    wide *= 10
+                    #expect(Byte.Size.Formatter<UInt32>.nextDigit(of: &rest, over: 1_000_000_000) == Int(wide / 1_000_000_000))
+                    wide %= 1_000_000_000
+                    #expect(UInt64(rest) == wide)
+                }
+            }
+
+            @Test
+            func `A tier beyond every count is never chosen`() {
+                let scale = Byte.Size.Scale(
+                    base: .decimal,
+                    unitSymbol: "B",
+                    tiers: [.init(exponent: 1, symbol: "k"), .init(exponent: .max, symbol: "?")]
+                )
+                #expect(UInt64.max.formatted(Byte.Size.Formatter(scale: scale, precision: 0)) == "18446744073709551 kB")
+            }
+
+            @Test
+            func `A tier of the unit itself names every count but zero`() {
+                let scale = Byte.Size.Scale(base: .binary, unitSymbol: "B", tiers: [.init(exponent: 0, symbol: "one ")])
+                #expect(1.formatted(Byte.Size.Formatter(scale: scale, precision: 0)) == "1 one B")
+                #expect(0.formatted(Byte.Size.Formatter(scale: scale, precision: 0)) == "0 B")
             }
         }
     }

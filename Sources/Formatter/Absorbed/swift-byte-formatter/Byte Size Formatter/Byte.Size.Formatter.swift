@@ -34,46 +34,58 @@
 
         @inlinable
         public func format(_ value: Count) -> String {
-            let negative = value < 0
             let magnitude = value.magnitude
-            let base = Count.Magnitude(scale.base)
-
-            var chosen: Byte.Size.Scale.Tier?
+            var divisor: Count.Magnitude = 1
+            var symbol = ""
             for tier in scale.tiers {
-                var probe = magnitude
-                var step = 0
-                while step < tier.exponent {
-                    probe /= base
-                    step += 1
-                }
-                guard probe >= 1 else { break }
-                chosen = tier
+                guard let size = Self.size(of: tier, in: scale.base, within: magnitude) else { break }
+                divisor = size
+                symbol = tier.symbol
             }
 
-            let exponent = chosen?.exponent ?? 0
-            var divisor = Count.Magnitude(1)
-            var step = 0
-            while step < exponent {
-                divisor *= base
-                step += 1
-            }
-
-            let integerPart = magnitude / divisor
-            var mantissa = String(integerPart, radix: 10)
+            let parts = magnitude.quotientAndRemainder(dividingBy: divisor)
+            var text = (value < 0 ? "-" : "") + String(parts.quotient, radix: 10)
             if precision > 0 {
-                mantissa += "."
-                var remainder = magnitude % divisor
-                var digit = 0
-                while digit < precision {
-                    remainder *= 10
-                    mantissa += String(remainder / divisor, radix: 10)
-                    remainder %= divisor
+                text += "."
+                var rest = parts.remainder
+                for _ in 0..<precision { text += String(Self.nextDigit(of: &rest, over: divisor)) }
+            }
+            return text + separator + symbol + scale.unitSymbol
+        }
+
+        @inlinable
+        static func size(
+            of tier: Byte.Size.Scale.Tier,
+            in base: Byte.Size.Scale.Base,
+            within magnitude: Count.Magnitude
+        ) -> Count.Magnitude? {
+            guard let factor = Count.Magnitude(exactly: base.factor) else { return nil }
+            var size: Count.Magnitude = 1
+            var exponent = tier.exponent
+            while exponent > 0 {
+                guard size <= magnitude / factor else { return nil }
+                size *= factor
+                exponent = exponent.subtract.saturating(.one)
+            }
+            guard size <= magnitude else { return nil }
+            return size
+        }
+
+        @inlinable
+        static func nextDigit(of rest: inout Count.Magnitude, over divisor: Count.Magnitude) -> Int {
+            let step = rest
+            let room = divisor - step
+            var digit = 0
+            rest = 0
+            for _ in 0..<10 {
+                if rest >= room {
+                    rest -= room
                     digit += 1
+                } else {
+                    rest += step
                 }
             }
-
-            let unit = (chosen?.symbol ?? "") + scale.unitSymbol
-            return (negative ? "-" : "") + mantissa + separator + unit
+            return digit
         }
     }
 

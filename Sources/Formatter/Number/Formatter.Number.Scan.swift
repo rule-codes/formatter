@@ -1,8 +1,8 @@
 #if Number
     extension Formatter.Number {
         struct Scan {
-            var digits = Inline()
-            private var significant = 0
+            private(set) var digits = InlineArray<32, UInt8>(repeating: 48)
+            private(set) var count = 0
             private var integerCount = 0
             private var magnitude = 0
             private var exponentNegative = false
@@ -12,23 +12,28 @@
     }
 
     extension Formatter.Number.Scan {
-        var point: Int { integerCount + (exponentNegative ? -magnitude : magnitude) }
+        init(_ value: Double) {
+            self.init()
+            value.magnitude.write(to: &self)
+        }
+
+        var point: Int { integerCount &+ (exponentNegative ? 0 &- magnitude : magnitude) }
 
         private mutating func consume(_ byte: UInt8) {
             if inExponent {
                 if byte == 45 {
                     exponentNegative = true
                 } else if byte != 43 {
-                    magnitude = magnitude * 10 + Int(byte - 48)
+                    magnitude = magnitude &* 10 &+ Int(byte & 15)
                 }
             } else if byte == 101 {
                 inExponent = true
             } else if byte == 46 {
                 seenPoint = true
             } else {
-                significant += 1
                 if !seenPoint { integerCount += 1 }
-                digits.append(byte - 48)
+                digits[count & 31] = byte
+                count += 1
             }
         }
     }

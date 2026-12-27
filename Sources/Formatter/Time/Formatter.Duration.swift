@@ -24,7 +24,7 @@
             let seconds = Double(components.seconds) + Double(components.attoseconds) / 1e18
             let selected: Unit
             if unit == .auto {
-                let magnitude = abs(seconds)
+                let magnitude = seconds.magnitude
                 selected =
                     if magnitude < 0.000001 {
                         .nanoseconds

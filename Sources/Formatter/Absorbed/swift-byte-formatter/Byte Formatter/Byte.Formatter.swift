@@ -28,31 +28,25 @@
         @inlinable
         public func format(_ value: Byte) -> String {
             let width = self.width
-            return String(unsafeUninitializedCapacity: width * radix.widestDigit) { buffer in
-                var n = Int(value.underlying)
-                var count = 0
+            return Formatter::Formatter.Text.written(capacity: width, isReversed: true) { text in
+                let base = max(2, UInt(clamping: radix.base))
+                var rest = UInt(value.underlying)
                 for _ in 0..<width {
-                    guard let glyph = radix.digit(at: Ordinal(UInt(bitPattern: n % radix.base))) else {
-                        preconditionFailure("A remainder below the base has a digit")
+                    if let glyph = radix.digit(at: Ordinal(rest % base)) {
+                        for unit in glyph.utf8.reversed() { text.append(unit) }
                     }
-                    for unit in glyph.utf8.reversed() {
-                        unsafe buffer[count] = unit
-                        count += 1
-                    }
-                    n /= radix.base
+                    rest /= base
                 }
-                var written = unsafe UnsafeMutableBufferPointer(rebasing: buffer[..<count])
-                unsafe written.reverse()
-                return count
             }
         }
 
         @usableFromInline
         var width: Int {
+            let base = max(2, UInt(clamping: radix.base))
             var width = 1
-            var ceiling = Int(UInt8.max)
-            while ceiling >= radix.base {
-                ceiling /= radix.base
+            var ceiling = UInt(UInt8.max)
+            while ceiling >= base {
+                ceiling /= base
                 width += 1
             }
             return width

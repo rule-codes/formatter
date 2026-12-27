@@ -11,8 +11,8 @@
 
             public let secondary: Cardinal
 
-            public init(separator: String, primary: Cardinal, secondary: Cardinal) {
-                precondition(primary > 0 && secondary > 0, "group sizes must be positive")
+            public init(separator: String, primary: Cardinal, secondary: Cardinal) throws(Formatter.Error) {
+                guard primary > 0, secondary > 0 else { throw .emptyGroup }
                 self.separator = separator
                 self.primary = primary
                 self.secondary = secondary
@@ -22,16 +22,20 @@
 
     extension Formatter.Number.Grouping {
 
-        public init(separator: String, size: Cardinal) {
-            self.init(separator: separator, primary: size, secondary: size)
+        public init(separator: String, size: Cardinal) throws(Formatter.Error) {
+            try self.init(separator: separator, primary: size, secondary: size)
         }
 
-        func precedes(_ index: Int, of count: Int) -> Bool {
-            guard index > 0 else { return false }
-            let distance = count - index
+        func separates(before remaining: Int) -> Bool {
             let primary = Int(clamping: primary)
-            guard distance >= primary else { return false }
-            return (distance - primary) % Int(clamping: secondary) == 0
+            guard remaining >= primary else { return false }
+            return (remaining &- primary).isMultiple(of: Int(clamping: secondary))
+        }
+
+        func separators(in width: Int) -> Int {
+            let primary = Int(clamping: primary)
+            guard width > primary else { return 0 }
+            return (width &- primary &- 1) / max(1, Int(clamping: secondary)) &+ 1
         }
     }
 #endif

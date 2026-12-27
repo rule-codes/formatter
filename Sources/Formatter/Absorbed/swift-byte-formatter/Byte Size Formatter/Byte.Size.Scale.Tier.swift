@@ -1,17 +1,16 @@
 #if Byte
+    public import Cardinal
+
     extension Byte.Size.Scale {
 
         public struct Tier {
 
-            public let exponent: Int
+            public let exponent: Cardinal
 
             public let symbol: String
 
             @inlinable
-            public init(exponent: some BinaryInteger, symbol: String) {
-                guard let exponent = Int(exactly: exponent) else {
-                    preconditionFailure("byte-size tier exponent must fit in Int")
-                }
+            public init(exponent: Cardinal, symbol: String) {
                 self.exponent = exponent
                 self.symbol = symbol
             }

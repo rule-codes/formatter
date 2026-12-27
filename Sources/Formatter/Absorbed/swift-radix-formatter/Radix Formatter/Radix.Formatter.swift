@@ -93,46 +93,47 @@
 
     extension Radix.Formatter {
 
-        @usableFromInline
+        @inlinable
+        static func split<M: Swift::BinaryInteger>(_ rest: M, by base: M?) -> (quotient: M, remainder: M) {
+            guard let base, base > 0 else { return (0, rest) }
+            return rest.quotientAndRemainder(dividingBy: base)
+        }
+
+        @inlinable
         func render<T: Swift::BinaryInteger>(_ value: T) -> String {
-            let base = T.Magnitude(radix.base)
             let magnitude = value.magnitude
             let width = minWidth ?? 0
-            let capacity =
-                max(magnitude.bitWidth, width) * radix.widestDigit + (showPrefix ? prefixString.utf8.count : 0) + 1
+            let capacity = Formatter::Formatter.Text.size(
+                1,
+                of: max(magnitude.bitWidth, width),
+                and: prefixString.utf8.count &+ 1
+            )
 
-            return String(unsafeUninitializedCapacity: capacity) { buffer in
-                var count = 0
-                func write(_ unit: UInt8) {
-                    unsafe buffer[count] = unit
-                    count += 1
-                }
-
+            return Formatter::Formatter.Text.written(capacity: capacity, isReversed: true) { text in
+                let base = T.Magnitude(exactly: radix.base)
                 var rest = magnitude
                 var digits = 0
                 repeat {
-                    let remainder = Int(rest % base)
-                    guard let glyph = radix.digit(at: Ordinal(UInt(bitPattern: remainder))) else {
-                        preconditionFailure("A remainder below the base has a digit")
+                    let parts = Self.split(rest, by: base)
+                    if let glyph = radix.digit(at: Ordinal(UInt(clamping: parts.remainder))) {
+                        for unit in glyph.utf8.reversed() { text.append(unit) }
                     }
-                    for unit in glyph.utf8.reversed() { write(unit) }
                     digits += 1
-                    rest /= base
+                    rest = parts.quotient
                 } while rest > 0
 
-                for _ in 0..<max(0, width - digits) { write(UInt8(ascii: "0")) }
+                while digits < width {
+                    text.append(UInt8(ascii: "0"))
+                    digits += 1
+                }
                 if showPrefix {
-                    for unit in prefixString.utf8.reversed() { write(unit) }
+                    for unit in prefixString.utf8.reversed() { text.append(unit) }
                 }
                 if value < 0 {
-                    write(UInt8(ascii: "-"))
+                    text.append(UInt8(ascii: "-"))
                 } else if sign.shouldAlwaysShowSign {
-                    write(UInt8(ascii: "+"))
+                    text.append(UInt8(ascii: "+"))
                 }
-
-                var written = unsafe UnsafeMutableBufferPointer(rebasing: buffer[..<count])
-                unsafe written.reverse()
-                return count
             }
         }
     }

@@ -1,5 +1,5 @@
 #if Radix
-    import Formatter
+    @testable import Formatter
     import Testing
 
     extension Radix.Formatter {
@@ -150,6 +150,18 @@
         func `zero is never sign-suppressed under automatic`() {
             #expect(0.formatted(Radix.Formatter.decimal) == "0")
             #expect(0.formatted(Radix.Formatter.hex.prefix) == "0x0")
+        }
+
+        @Test
+        func `padding goes on past the width of the integer`() {
+            #expect((-5).formatted(Radix.Formatter.hex.prefix.padded(width: 200)) == "-0x" + String(repeating: "0", count: 199) + "5")
+        }
+
+        @Test
+        func `a magnitude that cannot hold the base is one digit`() {
+            #expect(Radix.Formatter.split(UInt8(7), by: nil) == (0, 7))
+            #expect(Radix.Formatter.split(UInt8(7), by: 0) == (0, 7))
+            #expect(Radix.Formatter.split(UInt8(255), by: 16) == (15, 15))
         }
     }
 

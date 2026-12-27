@@ -11,20 +11,20 @@
         struct Grouping {
             typealias Number = Formatter.Number
 
-            static let thousands = Number.Grouping(separator: ",", size: 3)
+            static func thousands() throws -> Number.Grouping { try .init(separator: ",", size: 3) }
 
             @Test
-            func `One size groups every three digits and two sizes group as the Indian convention does`() {
-                #expect(Number(grouping: Self.thousands).format(1_234_567) == "1,234,567")
-                #expect(Number(grouping: .init(separator: ",", primary: 3, secondary: 2)).format(1_234_567) == "12,34,567")
-                #expect(Number(grouping: .init(separator: ",", primary: 3, secondary: 2)).format(123_456_789) == "12,34,56,789")
-                #expect(Number(grouping: .init(separator: "\u{202F}", size: 3)).format(1_234_567) == "1\u{202F}234\u{202F}567")
-                #expect(Number(grouping: .init(separator: "'", size: 4)).format(123_456_789) == "1'2345'6789")
+            func `One size groups every three digits and two sizes group as the Indian convention does`() throws {
+                #expect(Number(grouping: try Self.thousands()).format(1_234_567) == "1,234,567")
+                #expect(Number(grouping: try .init(separator: ",", primary: 3, secondary: 2)).format(1_234_567) == "12,34,567")
+                #expect(Number(grouping: try .init(separator: ",", primary: 3, secondary: 2)).format(123_456_789) == "12,34,56,789")
+                #expect(Number(grouping: try .init(separator: "\u{202F}", size: 3)).format(1_234_567) == "1\u{202F}234\u{202F}567")
+                #expect(Number(grouping: try .init(separator: "'", size: 4)).format(123_456_789) == "1'2345'6789")
             }
 
             @Test
-            func `A separator comes only between two groups`() {
-                let number = Number(grouping: Self.thousands)
+            func `A separator comes only between two groups`() throws {
+                let number = Number(grouping: try Self.thousands())
                 #expect(number.format(0) == "0")
                 #expect(number.format(999) == "999")
                 #expect(number.format(1_000) == "1,000")
@@ -37,32 +37,32 @@
             }
 
             @Test
-            func `A group size of 1 separates every digit`() {
-                #expect(Number(grouping: .init(separator: ",", size: 1)).format(1_234) == "1,2,3,4")
-                #expect(Number(grouping: .init(separator: ",", size: 1)).format(7) == "7")
-                #expect(Number(grouping: .init(separator: ",", primary: 1, secondary: 3)).format(12_345) == "1,234,5")
+            func `A group size of 1 separates every digit`() throws {
+                #expect(Number(grouping: try .init(separator: ",", size: 1)).format(1_234) == "1,2,3,4")
+                #expect(Number(grouping: try .init(separator: ",", size: 1)).format(7) == "7")
+                #expect(Number(grouping: try .init(separator: ",", primary: 1, secondary: 3)).format(12_345) == "1,234,5")
             }
 
             @Test
-            func `Fraction digits are never grouped, and rounding into a new group groups it`() {
-                #expect(Number(fractionDigits: 2, grouping: Self.thousands).format(1_234_567.891) == "1,234,567.89")
-                #expect(Number(grouping: Self.thousands).format(0.123456) == "0.123456")
-                #expect(Number(fractionDigits: 2, grouping: Self.thousands).format(999.996) == "1,000.00")
-                #expect(Number(fractionDigits: 0, grouping: Self.thousands).format(-999.5) == "-1,000")
-                #expect(Number(scale: .percent, grouping: Self.thousands).format(12.345) == "1,234.5%")
+            func `Fraction digits are never grouped, and rounding into a new group groups it`() throws {
+                #expect(Number(fractionDigits: 2, grouping: try Self.thousands()).format(1_234_567.891) == "1,234,567.89")
+                #expect(Number(grouping: try Self.thousands()).format(0.123456) == "0.123456")
+                #expect(Number(fractionDigits: 2, grouping: try Self.thousands()).format(999.996) == "1,000.00")
+                #expect(Number(fractionDigits: 0, grouping: try Self.thousands()).format(-999.5) == "-1,000")
+                #expect(Number(scale: .percent, grouping: try Self.thousands()).format(12.345) == "1,234.5%")
             }
 
             @Test
-            func `NaN and infinities are not grouped`() {
-                let number = Number(padding: 4, grouping: Self.thousands)
+            func `NaN and infinities are not grouped`() throws {
+                let number = Number(padding: 4, grouping: try Self.thousands())
                 #expect(number.format(.nan) == "nan")
                 #expect(number.format(.infinity) == "inf")
                 #expect(number.format(-.infinity) == "-inf")
             }
 
             @Test(arguments: [0, 1, 12, 999, 1_000, 1_234_567.25, -98_765.4321, 0.000_123, 1e21, 123_456_789_012_345_680])
-            func `Removing the separators gives the ungrouped output, which reads back as the value`(value: Double) {
-                let grouped = Number(grouping: .init(separator: "_", primary: 3, secondary: 2)).format(value)
+            func `Removing the separators gives the ungrouped output, which reads back as the value`(value: Double) throws {
+                let grouped = Number(grouping: try .init(separator: "_", primary: 3, secondary: 2)).format(value)
                 let plain = Number().format(value)
                 #expect(grouped.replacing("_", with: "") == plain)
                 #expect(Double(plain) == value)
@@ -100,8 +100,8 @@
             }
 
             @Test
-            func `Padding zeros are grouped like any other digit`() {
-                let grouping = Number.Grouping(separator: ",", size: 3)
+            func `Padding zeros are grouped like any other digit`() throws {
+                let grouping = try Number.Grouping(separator: ",", size: 3)
                 #expect(Number(padding: 4, grouping: grouping).format(660) == "0,660")
                 #expect(Number(padding: 7, grouping: grouping).format(-42) == "-0,000,042")
                 #expect(Number(padding: 3, grouping: grouping).format(42) == "042")
@@ -180,7 +180,7 @@
 
             @Test
             func `Pads and groups a rational like a double`() throws {
-                let thousands = Number.Grouping(separator: ",", size: 3)
+                let thousands = try Number.Grouping(separator: ",", size: 3)
                 #expect(Number(fractionDigits: 2, padding: 3).format(Rational.half) == "000.50")
                 #expect(Number(padding: 2).format(try Self.fraction(-1, 4)) == "-00.25")
                 #expect(Number(fractionDigits: 1, grouping: thousands).format(try Self.fraction(1_234_567, 2)) == "617,283.5")
@@ -188,23 +188,25 @@
                 #expect(Number(padding: 7, grouping: thousands).format(Rational(-42)) == "-0,000,042")
             }
 
-            static let formatters: [Number] = [
-                Number(),
-                Number(fractionDigits: 0),
-                Number(fractionDigits: 1),
-                Number(fractionDigits: 2, rounding: .toNearestOrEven),
-                Number(fractionDigits: 2, rounding: .towardZero),
-                Number(fractionDigits: 2, rounding: .up),
-                Number(fractionDigits: 2, rounding: .down),
-                Number(fractionDigits: 6),
-                Number(scale: .percent),
-                Number(fractionDigits: 1, scale: .percent, padding: 4, grouping: .init(separator: ",", size: 3)),
-            ]
+            static func formatters() throws -> [Number] {
+                [
+                    Number(),
+                    Number(fractionDigits: 0),
+                    Number(fractionDigits: 1),
+                    Number(fractionDigits: 2, rounding: .toNearestOrEven),
+                    Number(fractionDigits: 2, rounding: .towardZero),
+                    Number(fractionDigits: 2, rounding: .up),
+                    Number(fractionDigits: 2, rounding: .down),
+                    Number(fractionDigits: 6),
+                    Number(scale: .percent),
+                    Number(fractionDigits: 1, scale: .percent, padding: 4, grouping: try .init(separator: ",", size: 3)),
+                ]
+            }
 
             @Test(arguments: [0, 0.5, -0.375, 0.125, 3, -2.75, 1_024.0625, 1_234_567.5, 0.005_859_375])
             func `A double with few digits formats as its exact rational does`(value: Double) throws {
                 let exact = try Rational(exactly: value)
-                for number in Self.formatters {
+                for number in try Self.formatters() {
                     #expect(number.format(exact) == number.format(value))
                 }
             }
@@ -219,18 +221,83 @@
                     .pi, .leastNonzeroMagnitude, .greatestFiniteMagnitude, .infinity, -.infinity, .nan,
                 ] as [Double]
             )
-            func `the text appended to a buffer is the text of format`(value: Double) {
+            func `the text appended to a buffer is the text of format`(value: Double) throws {
                 let numbers: [Formatter.Number] = [
                     .init(),
                     .init(fractionDigits: 2),
                     .init(fractionDigits: 0, rounding: .toNearestOrEven),
-                    .init(scale: .percent, padding: 3, grouping: .init(separator: ",", size: 3)),
+                    .init(scale: .percent, padding: 3, grouping: try .init(separator: ",", size: 3)),
                 ]
                 for number in numbers {
                     var buffer: [Byte] = [Byte(bitPattern: 0x3E)]
                     number.format(value, into: &buffer)
                     #expect(String(decoding: buffer, as: UTF8.self) == ">" + number.format(value))
                 }
+            }
+        }
+    }
+    extension `Formatter.Number Tests` {
+        @Suite
+        struct Extremes {
+            typealias Number = Formatter.Number
+
+            static let largest = "17976931348623157" + String(repeating: "0", count: 292)
+
+            static func written(_ number: Number, _ value: Double) -> String {
+                var buffer: [Byte] = []
+                number.format(value, into: &buffer)
+                return String(decoding: buffer, as: UTF8.self)
+            }
+
+            @Test(arguments: [324, 325, 2_000] as [Cardinal])
+            func `The largest double takes any number of fraction digits`(places: Cardinal) {
+                let zeros = String(repeating: "0", count: Int(clamping: places))
+                let number = Number(fractionDigits: places)
+                #expect(number.format(-.greatestFiniteMagnitude) == "-" + Self.largest + "." + zeros)
+                #expect(Self.written(number, -.greatestFiniteMagnitude) == "-" + Self.largest + "." + zeros)
+            }
+
+            @Test
+            func `The smallest double is written in full and rounds at its last digit`() {
+                let zeros = String(repeating: "0", count: 323)
+                #expect(Number().format(.leastNonzeroMagnitude) == "0." + zeros + "5")
+                #expect(Number(fractionDigits: 323).format(.leastNonzeroMagnitude) == "0." + zeros.dropLast() + "1")
+                #expect(Number(fractionDigits: 322).format(.leastNonzeroMagnitude) == "0." + zeros.dropLast())
+                #expect(Number(fractionDigits: 0, rounding: .up).format(.leastNonzeroMagnitude) == "1")
+                #expect(Number(fractionDigits: 3, rounding: .awayFromZero).format(-.leastNonzeroMagnitude) == "-0.001")
+            }
+
+            @Test
+            func `Every digit of the largest double can stand alone between long separators`() throws {
+                let grouped = Number(grouping: try .init(separator: "<->", size: 1)).format(.greatestFiniteMagnitude)
+                #expect(grouped == Self.largest.map(String.init).joined(separator: "<->"))
+            }
+
+            @Test
+            func `Wide padding is grouped to its first digit`() throws {
+                let number = Number(padding: 3_000, grouping: try .init(separator: ",", size: 3))
+                #expect(number.format(7) == String(repeating: "000,", count: 999) + "007")
+            }
+
+            @Test
+            func `Padding to no digits keeps the one before the point`() {
+                #expect(Number(padding: 0).format(0.5) == "0.5")
+                #expect(Number(padding: 0).format(12) == "12")
+            }
+
+            @Test
+            func `NaN and infinities carry the percent sign`() {
+                let number = Number(scale: .percent)
+                #expect(number.format(.nan) == "nan%")
+                #expect(number.format(-.infinity) == "-inf%")
+                #expect(Self.written(number, .infinity) == "inf%")
+            }
+
+            @Test
+            func `A group holds at least one digit`() {
+                #expect(throws: Formatter.Error.emptyGroup) { try Number.Grouping(separator: ",", size: 0) }
+                #expect(throws: Formatter.Error.emptyGroup) { try Number.Grouping(separator: ",", primary: 0, secondary: 1) }
+                #expect(throws: Formatter.Error.emptyGroup) { try Number.Grouping(separator: ",", primary: 1, secondary: 0) }
             }
         }
     }

@@ -13,9 +13,11 @@
     extension BinaryInteger {
 
         @inlinable
-        public func formatted<F>(_ format: F) -> F.Output
+        @_disfavoredOverload
+        public func formatted<F>(_ format: F) throws(Formatter.Error) -> F.Output
         where F: Formatter.`Protocol`, F.Input: Swift::BinaryInteger, F.Failure == Never {
-            format.format(F.Input(self))
+            guard let value = F.Input(exactly: self) else { throw .unrepresentable }
+            return format.format(value)
         }
     }
 #endif

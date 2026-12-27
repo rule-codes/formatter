@@ -32,6 +32,11 @@
         }
 
         @Test
+        func `the automatic unit has no symbol of its own`() {
+            #expect(Formatter.Duration<Formatter.Number>.Unit.auto.symbol.isEmpty)
+        }
+
+        @Test
         func `floating point construction preserves unit conversions`() {
             let duration = Duration.seconds(1.25)
 

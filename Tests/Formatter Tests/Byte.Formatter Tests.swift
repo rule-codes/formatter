@@ -63,6 +63,14 @@
                 #expect(Byte(0b1010_0000).formatted(Byte.Formatter(radix: .binary)) == "10100000")
                 #expect(Byte(1).formatted(Byte.Formatter(radix: .binary)) == "00000001")
             }
+
+            @Test
+            func `A radix with more digits than a byte has values writes one glyph`() throws {
+                let wide = try Radix(digits: (0..<300).compactMap { Unicode.Scalar(0x4E00 + $0) })
+                #expect(Byte(255).formatted(Byte.Formatter(radix: wide)) == "\u{4EFF}")
+                let cards = try Radix(digits: ["\u{1F0A0}", "\u{1F0A1}"])
+                #expect(Byte(1).formatted(Byte.Formatter(radix: cards)) == String(repeating: "\u{1F0A0}", count: 7) + "\u{1F0A1}")
+            }
         }
     }
 

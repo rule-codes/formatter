@@ -4,12 +4,20 @@ Use this package to turn a value into another value, usually a String, with a fo
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/formatter", branch: "main")`
 - `.product(name: "Formatter", package: "formatter")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -55,6 +63,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Byte.Size.Formatter.Input` (typealias)
 - `Byte.Size.Formatter.Output` (typealias)
 - `Byte.Size.Scale` (struct)
+- `Byte.Size.Scale.Base` (enum)
 - `Byte.Size.Scale.Tier` (struct)
 - `Formattable` (protocol)
 - `Formatter` (enum)
@@ -65,6 +74,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Formatter.Duration.Notation` (enum)
 - `Formatter.Duration.Output` (typealias)
 - `Formatter.Duration.Unit` (enum)
+- `Formatter.Error` (enum)
 - `Formatter.Number` (struct)
 - `Formatter.Number.Failure` (typealias)
 - `Formatter.Number.Grouping` (struct)

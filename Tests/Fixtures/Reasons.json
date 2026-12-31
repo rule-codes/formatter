@@ -1,63 +1,63 @@
 [
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift format index",
-    "digest": "94d453cbd44ca583-eaaf1ed90bfc15c7",
+    "digest": "d7fc57411ab23438-46863fbde374c7f3",
     "claim": "safe",
     "reason": "divisor is never 0: it starts as the literal 1 and is only replaced by a result of size(of:in:within:), which starts at 1 and multiplies by base.factor, 1000 or 1024. A division of an unsigned magnitude by a divisor of at least 1 has a result for every value.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift size arithmetic",
-    "digest": "e041570c03312d66-2044cea175225f8a",
+    "digest": "d24afe9efe5147b6-476088e463178236",
     "claim": "safe",
     "reason": "factor is Scale.Base.factor, which gives only 1000 or 1024, taken over with Count.Magnitude(exactly:), so it is exact and never 0.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift size arithmetic",
-    "digest": "b9741c98461aeebf-2044cea175225f8a",
+    "digest": "21ca8e46397f58dd-476088e463178236",
     "claim": "safe",
     "reason": "The guard on the line before lets only a size of at most magnitude / factor through, so the product is at most magnitude, a value the type already holds.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift nextDigit arithmetic",
-    "digest": "4dcf60ae57dafcc6-0aca86dc670a5a61",
+    "digest": "5955052212271aca-6d3a590d9688ba81",
     "claim": "safe",
     "reason": "step is the rest of a division by the same divisor: format(_:) hands over parts.remainder, and nextDigit(of:over:) leaves rest below divisor again, so the difference is above 0.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift nextDigit arithmetic",
-    "digest": "3675b09334816426-0aca86dc670a5a61",
+    "digest": "d8d92bcf7b65fc0e-6d3a590d9688ba81",
     "claim": "safe",
     "reason": "This branch is taken only where rest >= room, by the if around it, so the difference is not below 0.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-byte-formatter/Byte Size Formatter/Byte.Size.Formatter.swift nextDigit arithmetic",
-    "digest": "0c72a8679cede97a-0aca86dc670a5a61",
+    "digest": "cc576fbee25e6ba6-6d3a590d9688ba81",
     "claim": "safe",
     "reason": "This branch is taken only where rest < room, and room is divisor - step, so the sum is below divisor, a value the type already holds.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Absorbed/swift-radix-formatter/Radix Formatter/Radix.Formatter.swift split index",
-    "digest": "8cf2fbf595ccbc15-5fd164d8462c786c",
+    "digest": "a7299993128fe499-bec9a0804fa0a4db",
     "claim": "safe",
     "reason": "The guard on the line before lets only a base above 0 through, and the division of an unsigned magnitude by it has a result for every value: render(_:) hands over T.Magnitude.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Formatter.Text.swift written unseen",
-    "digest": "7a2b746d27f2c386-ab11fa70ee7cbfba",
+    "digest": "77ff929a7c5491af-e38d788329d1b2ac",
     "claim": "safe",
     "reason": "capacity is at least 0: it starts at max(0, capacity) and size(_:of:and:) then doubles it and stops at Int.max. The count returned is that of Formatter.Text, whose append(_:) writes and counts a byte only where count < buffer.count, so the bytes counted are initialized and inside the buffer.",
     "writer": 10017
   },
   {
     "place": "Sources/Formatter/Number/Formatter.Number.Scan.swift init unseen",
-    "digest": "4a9454aa5d444d77-a175321b2a1fa8cc",
+    "digest": "758d23cfc32fe8b5-ff940b76620304ce",
     "claim": "safe",
     "reason": "Double.write(to:) takes every value. It is handed value.magnitude, and Scan takes any text without a trap: consume(_:) masks the position with count & 31, below the 32 places of digits, the exponent is worked out with wrapping operators, and the two counters grow by one a byte.",
     "writer": 10017

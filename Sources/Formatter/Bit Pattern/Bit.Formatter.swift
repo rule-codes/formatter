@@ -85,4 +85,6 @@
         }
     }
 
+    extension Bit.Formatter: Swift.Equatable where Carrier: Swift.Equatable {}
+    extension Bit.Formatter: Swift.Hashable where Carrier: Swift.Hashable {}
 #endif

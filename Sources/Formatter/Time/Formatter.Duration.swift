@@ -75,4 +75,7 @@
             try formatter.format(self)
         }
     }
+
+    extension Formatter.Duration: Swift.Equatable where Numeric: Swift.Equatable {}
+    extension Formatter.Duration: Swift.Hashable where Numeric: Swift.Hashable {}
 #endif

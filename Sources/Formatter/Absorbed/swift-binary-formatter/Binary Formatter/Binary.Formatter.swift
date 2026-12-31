@@ -58,4 +58,7 @@
             Self(byte: .hexadecimal, separator: " ")
         }
     }
+
+    extension Binary.Formatter: Swift.Equatable where Bytes: Swift.Equatable {}
+    extension Binary.Formatter: Swift.Hashable where Bytes: Swift.Hashable {}
 #endif

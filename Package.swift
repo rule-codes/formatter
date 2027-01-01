@@ -46,6 +46,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/radix", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
 
@@ -82,6 +83,7 @@ let package = Package(
                 ),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Formatter Tests"
         ),

@@ -3,12 +3,13 @@
     import Bit_Pattern
     import Byte
     import Formatter
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `Formatted Tests` {}
 
     extension `Formatted Tests` {
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct `A value formats itself with any formatter of its type` {
             @Test
             func `A byte, its collection, a mask and an integer give what the formatter gives`() {

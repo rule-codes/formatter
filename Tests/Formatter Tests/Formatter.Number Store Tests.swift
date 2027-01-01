@@ -1,4 +1,5 @@
 #if Number
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Formatter
@@ -6,7 +7,7 @@
     enum `Formatter.Number Store Tests` {}
 
     extension `Formatter.Number Store Tests` {
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct `The digits behind number formatting` {
             static func digits(of scan: Formatter.Number.Scan) -> [UInt8] { (0..<scan.count).map { scan.digits[$0] } }
 

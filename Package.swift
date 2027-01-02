@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Formatter", targets: ["Formatter"])
+        .library(name: "Formatter", targets: ["Formatter"]),
+        .library(name: "Formatter Test Support", targets: ["Formatter Test Support"]),
     ],
     traits: [
         .trait(name: "Time", description: "Time integration", enabledTraits: ["Number"]),
@@ -70,10 +71,18 @@ let package = Package(
             ],
             path: "Sources/Formatter"
         ),
+        .target(
+            name: "Formatter Test Support",
+            dependencies: [
+                .target(name: "Formatter")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Formatter Tests",
             dependencies: [
                 .target(name: "Formatter"),
+                .target(name: "Formatter Test Support"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Rational", package: "rational"),
                 .product(
